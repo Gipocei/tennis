@@ -1,0 +1,25 @@
+/* Intestazione orizzontale (Nomi Coppie a sinistra) */
+.horizontal-header {
+    position: sticky; left: 0; z-index: 1;
+    background: var(--table-head-bg) !important;
+    color: var(--table-head-text);
+    text-align: left !important;
+    white-space: normal !important;  /* Permette il ritorno a capo */
+    word-break: break-word !important;
+    padding: 4px 6px !important;
+    font-size: 11px; font-weight: 600; line-height: 1.2;
+    width: 110px; min-width: 110px; max-width: 110px;
+}
+
+/* Intestazione verticale (Nomi Coppie in alto) */
+.vertical-header {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: left !important;
+    white-space: normal !important;  /* Permette il ritorno a capo */
+    word-break: break-word !important;
+    padding: 4px 2px !important;
+    font-size: 11px !important; line-height: 1.15;
+    width: 28px !important; min-width: 28px !important; max-width: 28px !important;
+    height: 130px !important; min-height: 130px !important;
+}
