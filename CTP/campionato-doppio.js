@@ -162,7 +162,6 @@ function renderAppSkeleton(container) {
             <button class="tab-btn" data-tab="history-panel">🕑 Cronologia</button>
             <button class="tab-btn" data-tab="player-stats-panel">👥 Coppia</button>
             <button class="tab-btn" data-tab="stats-panel">📊 Statistiche</button>
-            <button class="tab-btn" data-tab="form-panel">✎ Inserisci Risultato</button>
         </nav>
 
         <!-- PANNELLO CLASSIFICA (ATTIVO DI DEFAULT) -->
@@ -172,7 +171,7 @@ function renderAppSkeleton(container) {
                 <div class="sec-title">Classifica Generale</div>
             </div>
             <div class="info-box">
-                <strong>Punti Partita:</strong> Vittoria = 2 pt &nbsp;|&nbsp; Sconfitta = 0 pt<br>
+                <strong>Punti Partita:</strong> Vittoria = 2 pt &nbsp;|&nbsp; Pareggio = 1 pt &nbsp;|&nbsp; Sconfitta = 0 pt<br>
                 <strong>Art. 3bis (Ritirati/Esclusi):</strong> Vittoria = 1 pt &nbsp;|&nbsp; Pareggio = 0.5 pt (se ≥ 5 partite giocate dal ritirato, max 2.0 pt totali). Set e Games ignorati.<br>
                 <strong>Criteri ordinamento:</strong> Punti Totali → Scontri diretti → Diff. Set → Set vinti → Diff. Games → Games vinti.
             </div>
@@ -205,7 +204,15 @@ function renderAppSkeleton(container) {
                 <div class="sec-icon">🕑</div>
                 <div class="sec-title">Cronologia Partite</div>
             </div>
-            <div class="info-box"><strong>Formato data:</strong> gg/mm/aaaa ore hh:mm</div>
+            <div class="info-box">
+                <strong>Come vengono contabilizzati i risultati:</strong>
+                <ul style="margin:6px 0 0 16px;padding:0;line-height:1.45">
+                    <li><strong>Vittoria per Set:</strong> Vince chi conquista 2 set.</li>
+                    <li><strong>Super Tie-break:</strong> Assegna il set e vale +1 gioco nei giochi totali.</li>
+                    <li><strong>Partite a 2 set (1-1):</strong> In assenza del 3° set vince chi ha realizzato più giochi totali (in parità nei giochi la partita è pari).</li>
+                    <li><strong>3° set parziale:</strong> Vince chi è in vantaggio nel 3° set (in parità, es. 5-5, la partita è pari).</li>
+                </ul>
+            </div>
             <div class="table-wrap">
                 <table class="history-table" id="history-table">
                     <thead>
@@ -240,21 +247,6 @@ function renderAppSkeleton(container) {
                 <div class="sec-title">Statistiche Torneo</div>
             </div>
             <div id="stats-container"></div>
-        </div>
-
-        <!-- PANNELLO INSERISCI RISULTATO -->
-        <div class="panel" id="form-panel">
-            <div class="sec-header">
-                <div class="sec-icon">✎</div>
-                <div class="sec-title">Inserisci Risultato Partita</div>
-            </div>
-            <div class="info-box">
-                Compila il modulo qui sotto per registrare il risultato della partita.<br>
-                Se preferisci aprirlo a schermo intero, <a id="form-direct-link" href="#" target="_blank" style="color:var(--brand);font-weight:700">clicca qui per aprire il modulo in una nuova finestra</a>.
-            </div>
-            <div style="width:100%; overflow:hidden; border-radius:var(--radius-sm); border:1px solid var(--border); box-shadow:var(--shadow-sm); background:var(--surface);">
-                <iframe id="google-form-iframe" src="about:blank" style="width:100%; height:750px; border:none;" title="Modulo Inserimento Risultato"></iframe>
-            </div>
         </div>
 
         <!-- STAMPA PDF -->
@@ -378,16 +370,6 @@ function parseConfigData(data) {
     const formLink = document.getElementById('google-form-link');
     if (formLink) formLink.href = CONFIG.GOOGLE_FORM_URL;
 
-    // Aggiorna l'iframe e il link diretto nel pannello Inserisci Risultato
-    const formIframe = document.getElementById('google-form-iframe');
-    if (formIframe && CONFIG.GOOGLE_FORM_URL) {
-        formIframe.src = CONFIG.GOOGLE_FORM_URL;
-    }
-    const formDirectLink = document.getElementById('form-direct-link');
-    if (formDirectLink && CONFIG.GOOGLE_FORM_URL) {
-        formDirectLink.href = CONFIG.GOOGLE_FORM_URL;
-    }
-
     populatePlayerSelect();
 }
 
@@ -413,28 +395,73 @@ function isPlayerRetired(name) {
 }
 
 // ──────────────────────────────────────────────────
-// PARSER PUNTEGGIO SET (es. "6-4 3-6 10-8")
+// VERIFICA SE UN SET È COMPLETO
+// ──────────────────────────────────────────────────
+function isSetComplete(g1, g2, isThirdSet) {
+    if (isThirdSet && (g1 >= 10 || g2 >= 10)) return true; // Super tiebreak
+    if ((g1 >= 6 || g2 >= 6) && Math.abs(g1 - g2) >= 2) return true; // es. 6-4, 6-2, 7-5
+    if ((g1 === 7 && g2 === 6) || (g1 === 6 && g2 === 7)) return true; // Tiebreak standard (7-6)
+    return false;
+}
+
+// ──────────────────────────────────────────────────
+// PARSER PUNTEGGIO SET E DETERMINAZIONE VINCITORE
 // ──────────────────────────────────────────────────
 function parseSetScore(scoreInput) {
     let raw = String(scoreInput || '').trim();
     if (!raw) return null;
 
-    const matches = raw.matchAll(/(\d+)\s*[\-\/\:\,]\s*(\d+)/g);
+    const matchedSets = raw.matchAll(/(\d+)\s*[\-\/\:\,]\s*(\d+)/g);
     const sets = [];
-    let p1Sets = 0, p2Sets = 0;
-    let p1Games = 0, p2Games = 0;
 
-    for (const match of matches) {
+    for (const match of matchedSets) {
         const g1 = parseInt(match[1], 10);
         const g2 = parseInt(match[2], 10);
         sets.push({ g1, g2 });
-        p1Games += g1;
-        p2Games += g2;
-        if (g1 > g2) p1Sets++;
-        else if (g2 > g1) p2Sets++;
     }
 
     if (sets.length === 0) return null;
+
+    let p1Sets = 0, p2Sets = 0;
+    let p1Games = 0, p2Games = 0;
+
+    sets.forEach((s, idx) => {
+        const g1 = s.g1, g2 = s.g2;
+        const isThird = (idx === 2);
+        const isSTB = isThird && (g1 >= 10 || g2 >= 10);
+
+        if (isSTB) {
+            // Super Tie-Break: assegna il set e +1 gioco al vincitore
+            if (g1 > g2) { p1Sets++; p1Games += 1; }
+            else if (g2 > g1) { p2Sets++; p2Games += 1; }
+        } else {
+            p1Games += g1;
+            p2Games += g2;
+            if (isSetComplete(g1, g2, isThird)) {
+                if (g1 > g2) p1Sets++;
+                else if (g2 > g1) p2Sets++;
+            }
+        }
+    });
+
+    let winner = 'draw'; // 'p1' | 'p2' | 'draw'
+
+    if (p1Sets >= 2) {
+        winner = 'p1';
+    } else if (p2Sets >= 2) {
+        winner = 'p2';
+    } else if (sets.length === 2 && p1Sets === 1 && p2Sets === 1) {
+        // 2 set completati (1-1): vince chi ha più giochi totali
+        if (p1Games > p2Games) winner = 'p1';
+        else if (p2Games > p1Games) winner = 'p2';
+        else winner = 'draw';
+    } else if (sets.length === 3) {
+        // 3° set parziale (es. 5-4 oppure 5-5)
+        const s3 = sets[2];
+        if (s3.g1 > s3.g2) winner = 'p1';
+        else if (s3.g2 > s3.g1) winner = 'p2';
+        else winner = 'draw';
+    }
 
     const formattedScore = sets.map(s => `${s.g1}-${s.g2}`).join(' ');
 
@@ -444,6 +471,7 @@ function parseSetScore(scoreInput) {
         p2Sets,
         p1Games,
         p2Games,
+        winner,
         formattedScore
     };
 }
@@ -455,14 +483,14 @@ function processGoogleSheetsData(data) {
     const rawMatches = [];
     const columns = data.table.cols.map(col => col.label || '');
     const fi = {
-        timestamp: findIdx(columns, ['Timestamp','Ora','Data'], 0),
+        timestamp: findIdx(columns, ['Timestamp','Ora','Data','Informazioni cronologiche','Informazioni'], 0),
         player1:   findIdx(columns, ['Coppia 1','Giocatore 1','coppia1','giocatore1'], 1),
         scoreStr:  findIdx(columns, ['Risultato','Punteggio','Set','Punteggio Set'], 2),
         player2:   findIdx(columns, ['Coppia 2','Giocatore 2','coppia2','giocatore2'], 3)
     };
 
     data.table.rows.forEach((row, idx) => {
-        if (idx === 0 && row.c[0] && ['Timestamp','Ora','Data'].includes(getCellValue(row.c[0]))) return;
+        if (idx === 0 && row.c[0] && ['Timestamp','Ora','Data','Informazioni cronologiche','Informazioni'].includes(getCellValue(row.c[0]))) return;
         const p1 = getCellValue(row.c[fi.player1]);
         const p2 = getCellValue(row.c[fi.player2]);
         const rawScore = getCellValue(row.c[fi.scoreStr]);
@@ -593,13 +621,13 @@ function updateResultsMatrix() {
             scoreStr: p1Score, 
             date: m.date, 
             duplicate: dup,
-            p1Won: m.scoreDetails.p1Sets > m.scoreDetails.p2Sets
+            p1Won: m.scoreDetails.winner === 'p1'
         };
         resultsMatrix[m.player2][m.player1] = { 
             scoreStr: p2Score, 
             date: m.date, 
             duplicate: dup,
-            p1Won: m.scoreDetails.p2Sets > m.scoreDetails.p1Sets
+            p1Won: m.scoreDetails.winner === 'p2'
         };
     });
 }
@@ -680,7 +708,7 @@ function removeHighlights() {
 }
 
 // ──────────────────────────────────────────────────
-// CALCOLO CLASSIFICA DOPPIO (2 PUNTI A CHI VINCE)
+// CALCOLO CLASSIFICA DOPPIO
 // ──────────────────────────────────────────────────
 function calculateStandings() {
     const retiredSet = new Set((CONFIG.RETIRED_PLAYERS || []).map(r => normalizePlayerName(r)));
@@ -715,6 +743,7 @@ function calculateStandings() {
 
     matches.forEach(m => {
         const p1 = m.player1, p2 = m.player2;
+        const winner = m.scoreDetails.winner;
         const s1 = m.scoreDetails.p1Sets, s2 = m.scoreDetails.p2Sets;
         const g1 = m.scoreDetails.p1Games, g2 = m.scoreDetails.p2Games;
         const p1Ret = retiredSet.has(p1);
@@ -729,14 +758,14 @@ function calculateStandings() {
             st[p2].setsWon += s2; st[p2].setsLost += s1;
             st[p2].gamesWon += g2; st[p2].gamesLost += g1;
 
-            st[p1].directMatches[p2] = s1 > s2 ? 'win' : (s1 < s2 ? 'loss' : 'draw');
-            st[p2].directMatches[p1] = s2 > s1 ? 'win' : (s2 < s1 ? 'loss' : 'draw');
+            st[p1].directMatches[p2] = winner === 'p1' ? 'win' : (winner === 'p2' ? 'loss' : 'draw');
+            st[p2].directMatches[p1] = winner === 'p2' ? 'win' : (winner === 'p1' ? 'loss' : 'draw');
 
-            if (s1 > s2) { 
+            if (winner === 'p1') { 
                 st[p1].matchesWon++; 
                 st[p1].pointsReg += 2; 
                 st[p2].matchesLost++; 
-            } else if (s2 > s1) { 
+            } else if (winner === 'p2') { 
                 st[p2].matchesWon++; 
                 st[p2].pointsReg += 2; 
                 st[p1].matchesLost++; 
@@ -747,14 +776,14 @@ function calculateStandings() {
         }
         else if (!p1Ret && p2Ret) {
             if (retiredMatchesCount[p2] >= 5) {
-                if (s1 > s2) st[p1].pointsRitRaw += 1.0;
-                else if (s1 === s2) st[p1].pointsRitRaw += 0.5;
+                if (winner === 'p1') st[p1].pointsRitRaw += 1.0;
+                else if (winner === 'draw') st[p1].pointsRitRaw += 0.5;
             }
         }
         else if (p1Ret && !p2Ret) {
             if (retiredMatchesCount[p1] >= 5) {
-                if (s2 > s1) st[p2].pointsRitRaw += 1.0;
-                else if (s1 === s2) st[p2].pointsRitRaw += 0.5;
+                if (winner === 'p2') st[p2].pointsRitRaw += 1.0;
+                else if (winner === 'draw') st[p2].pointsRitRaw += 0.5;
             }
         }
     });
@@ -989,8 +1018,8 @@ function updateHistoryTable() {
         row.appendChild(c3);
 
         const c4 = document.createElement('td');
-        const p1Won = m.scoreDetails.p1Sets > m.scoreDetails.p2Sets;
-        const p2Won = m.scoreDetails.p2Sets > m.scoreDetails.p1Sets;
+        const p1Won = m.scoreDetails.winner === 'p1';
+        const p2Won = m.scoreDetails.winner === 'p2';
 
         if (p1Won) c4.innerHTML = `<span class="winner-tag win">🏆 ${m.player1}</span>`;
         else if (p2Won) c4.innerHTML = `<span class="winner-tag win">🏆 ${m.player2}</span>`;
@@ -1062,12 +1091,12 @@ function updatePlayerStats(playerName) {
     playerMatches.forEach(m => {
         const isP1 = m.player1 === playerName;
         const oppName = isP1 ? m.player2 : m.player1;
-        const mySets = isP1 ? m.scoreDetails.p1Sets : m.scoreDetails.p2Sets;
-        const oppSets = isP1 ? m.scoreDetails.p2Sets : m.scoreDetails.p1Sets;
         const scoreStr = isP1 ? m.scoreStr : m.scoreDetails.sets.map(s=>`${s.g2}-${s.g1}`).join(' ');
+        const myWon = isP1 ? m.scoreDetails.winner === 'p1' : m.scoreDetails.winner === 'p2';
+        const oppWon = isP1 ? m.scoreDetails.winner === 'p2' : m.scoreDetails.winner === 'p1';
 
-        if (mySets > oppSets) wins.push({ opp: oppName, scoreStr });
-        else if (oppSets > mySets) losses.push({ opp: oppName, scoreStr });
+        if (myWon) wins.push({ opp: oppName, scoreStr });
+        else if (oppWon) losses.push({ opp: oppName, scoreStr });
     });
 
     const mc = playerMatches.length;
