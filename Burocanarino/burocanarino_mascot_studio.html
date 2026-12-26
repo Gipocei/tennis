@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuroCanarino - Mascotte Vettoriale & Animazione</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        canary: {
+                            400: '#FACC15',
+                            500: '#EAB308',
+                            600: '#CA8A04',
+                            orange: '#FF8C00'
+                        },
+                        darkness: '#0B0F17',
+                        surface: '#161F30',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0B0F17;
+            color: #F3F4F6;
+        }
+
+        .glass-panel {
+            background: rgba(22, 31, 48, 0.75);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* SVG Dynamic Variable Themes */
+        :root {
+            --canary-body: #FACC15;
+            --canary-body-dark: #EAB308;
+            --canary-belly: #FEF08A;
+            --canary-accent: #FF8C00;
+            --canary-stroke: #27272A;
+            --glow-color: rgba(250, 204, 21, 0.25);
+        }
+
+        .theme-yellow {
+            --canary-body: #FACC15;
+            --canary-body-dark: #EAB308;
+            --canary-belly: #FEF08A;
+            --canary-accent: #FF8C00;
+            --glow-color: rgba(250, 204, 21, 0.3);
+        }
+
+        .theme-red {
+            --canary-body: #EF4444;
+            --canary-body-dark: #DC2626;
+            --canary-belly: #FCA5A5;
+            --canary-accent: #991B1B;
+            --glow-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .theme-green {
+            --canary-body: #10B981;
+            --canary-body-dark: #059669;
+            --canary-belly: #A7F3D0;
+            --canary-accent: #047857;
+            --glow-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .canary-body-fill { fill: var(--canary-body); transition: fill 0.4s ease; }
+        .canary-body-dark-fill { fill: var(--canary-body-dark); transition: fill 0.4s ease; }
+        .canary-belly-fill { fill: var(--canary-belly); transition: fill 0.4s ease; }
+        .canary-accent-fill { fill: var(--canary-accent); transition: fill 0.4s ease; }
+
+        .mascot-glow {
+            filter: drop-shadow(0 0 35px var(--glow-color));
+            transition: filter 0.4s ease;
+        }
+
+        /* ANIMATION KEYFRAMES */
+
+        /* Floating Idle */
+        @keyframes floatIdle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+        }
+
+        .animate-idle {
+            animation: floatIdle 3s ease-in-out infinite;
+        }
+
+        /* Tear Paper Animation Timelines */
+        .animating #character-group {
+            animation: squishPrepare 0.4s ease-in-out forwards, flyUpTriumph 1.2s 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .animating #wing-left {
+            animation: wingFlapLeft 0.2s 0.9s ease-in-out 6 alternate forwards;
+            transform-origin: 130px 180px;
+        }
+
+        .animating #wing-right {
+            animation: wingFlapRight 0.2s 0.9s ease-in-out 6 alternate forwards;
+            transform-origin: 270px 180px;
+        }
+
+        .animating #paper-whole {
+            animation: paperShake 0.4s ease-in-out forwards, paperDisappear 0.1s 0.45s forwards;
+            transform-origin: 200px 220px;
+        }
+
+        .animating #paper-left-torn {
+            animation: tearLeftFall 0.8s 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            transform-origin: 180px 220px;
+        }
+
+        .animating #paper-right-torn {
+            animation: tearRightFall 0.8s 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            transform-origin: 220px 220px;
+        }
+
+        .animating #rip-spark {
+            animation: sparkPop 0.3s 0.4s ease-out forwards;
+            transform-origin: 200px 210px;
+        }
+
+        .animating #confetti-group {
+            animation: confettiBurst 1s 0.8s ease-out forwards;
+        }
+
+        /* Keyframe Definitions */
+        @keyframes squishPrepare {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.08, 0.92) translateY(12px); }
+            100% { transform: scale(0.95, 1.05) translateY(-5px); }
+        }
+
+        @keyframes paperShake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-5deg) scale(1.05); }
+            40% { transform: rotate(5deg) scale(1.1); }
+            60% { transform: rotate(-8deg) scale(1.15); }
+            80% { transform: rotate(8deg) scale(1.2); }
+        }
+
+        @keyframes paperDisappear {
+            to { opacity: 0; visibility: hidden; }
+        }
+
+        @keyframes tearLeftFall {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+            100% { opacity: 0; transform: translate(-70px, 140px) rotate(-45deg); }
+        }
+
+        @keyframes tearRightFall {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+            100% { opacity: 0; transform: translate(70px, 140px) rotate(45deg); }
+        }
+
+        @keyframes sparkPop {
+            0% { opacity: 0; transform: scale(0.2); }
+            50% { opacity: 1; transform: scale(1.5); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+
+        @keyframes wingFlapLeft {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-40deg) translateY(-10px); }
+        }
+
+        @keyframes wingFlapRight {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(40deg) translateY(-10px); }
+        }
+
+        @keyframes flyUpTriumph {
+            0% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-50px) scale(1.12); }
+            70% { transform: translateY(-35px) scale(1.08); }
+            100% { transform: translateY(-45px) scale(1.1); }
+        }
+
+        @keyframes confettiBurst {
+            0% { opacity: 0; transform: translateY(20px) scale(0.5); }
+            50% { opacity: 1; transform: translateY(-30px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.4); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-darkness text-slate-100 selection:bg-canary-400 selection:text-slate-950">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-canary-400 text-slate-950 font-black flex items-center justify-center text-xl shadow-lg shadow-canary-400/20">
+                    🐤
+                </div>
+                <div>
+                    <h1 class="font-black text-lg tracking-tight text-white">
+                        BURO<span class="text-canary-400">CANARINO</span> <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Mascot Studio</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Design System Vettoriale & Animazione Rip-Paper</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="burocanarino_platform.html" target="_blank" class="text-xs font-bold px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-all flex items-center gap-2">
+                    <span>Torna al Portale</span>
+                    <span>↗</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+        
+        <!-- Top Banner / Concept Intro -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 relative overflow-hidden bg-gradient-to-r from-slate-900 via-surface to-slate-900">
+            <div class="max-w-3xl space-y-3 relative z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canary-400/10 text-canary-400 text-xs font-bold border border-canary-400/30">
+                    ✨ Nuova Mascotte Stile "Duolingo Civico"
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                    Simpatico, Cicciotto, Espressivo.<br>
+                    <span class="text-canary-400">Il Canarino che sconfigge la burocrazia a morsi di fogli.</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                    Forme geometriche vettoriali pulite, senza dettagli complessi, ottimizzato per funzionare in <strong class="text-white">monocromo, sticker, app icon o animazione dinamica SVG</strong>.
+                </p>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- LEFT: Interactive Canvas Stage (7 Cols) -->
+            <div class="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 flex flex-col items-center justify-center relative min-h-[500px] overflow-hidden">
+                
+                <!-- Background Radial Glow -->
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-canary-400/10 via-transparent to-transparent opacity-80 pointer-events-none"></div>
+
+                <!-- Status Badge Overlay -->
+                <div class="absolute top-6 left-6 flex items-center gap-2">
+                    <span id="currentThemeBadge" class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-canary-400 text-slate-950 shadow-md">
+                        🟡 Canarino Standard
+                    </span>
+                    <span id="currentExpressionBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-900/90 text-slate-300 border border-slate-800">
+                        Espressione: Arrabbiato vs Burocrazia
+                    </span>
+                </div>
+
+                <!-- Replay / Action Watermark Trigger -->
+                <button onclick="triggerTearAnimation()" class="absolute top-6 right-6 p-2.5 rounded-2xl bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 transition-all text-xs font-bold flex items-center gap-2 shadow-lg group">
+                    <span class="group-hover:rotate-180 transition-transform duration-500">🔄</span>
+                    <span>Riavvia Animazione</span>
+                </button>
+
+                <!-- SVG Mascot Canvas Container -->
+                <div id="mascotStage" class="w-full max-w-[380px] h-[380px] flex items-center justify-center relative mascot-glow theme-yellow my-4">
+                    
+                    <!-- VECTOR SVG MASCOT CODE -->
+                    <svg id="canarySVG" class="w-full h-full overflow-visible" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        
+                        <!-- Confetti Particles (Hidden until animation) -->
+                        <g id="confetti-group" class="opacity-0 pointer-events-none">
+                            <circle cx="120" cy="100" r="6" fill="#FACC15" />
+                            <circle cx="280" cy="90" r="8" fill="#FF8C00" />
+                            <rect x="90" y="140" width="10" height="10" rx="2" fill="#10B981" transform="rotate(25 90 140)" />
+                            <rect x="300" y="130" width="12" height="12" rx="3" fill="#EF4444" transform="rotate(-15 300 130)" />
+                            <circle cx="200" cy="60" r="7" fill="#3B82F6" />
+                        </g>
+
+                        <!-- MAIN CHARACTER GROUP -->
+                        <g id="character-group" class="animate-idle">
+                            
+                            <!-- Drop Shadow Ground -->
+                            <ellipse id="shadow" cx="200" cy="355" rx="75" ry="12" fill="#000000" opacity="0.35" />
+
+                            <!-- Stubby Feet -->
+                            <g id="feet">
+                                <!-- Left Foot -->
+                                <path d="M 165 330 C 165 345 150 350 140 350 C 135 350 135 342 145 340 C 155 338 160 330 165 330 Z" class="canary-accent-fill" />
+                                <ellipse cx="160" cy="342" rx="12" ry="6" class="canary-accent-fill" />
+                                <!-- Right Foot -->
+                                <path d="M 235 330 C 235 345 250 350 260 350 C 265 350 265 342 255 340 C 245 338 240 330 235 330 Z" class="canary-accent-fill" />
+                                <ellipse cx="240" cy="342" rx="12" ry="6" class="canary-accent-fill" />
+                            </g>
+
+                            <!-- Chubby Body (Teardrop Duolingo Egg) -->
+                            <g id="body">
+                                <path d="M 200 65 
+                                         C 285 65 325 125 325 215 
+                                         C 325 305 270 340 200 340 
+                                         C 130 340 75 305 75 215 
+                                         C 75 125 115 65 200 65 Z" 
+                                      class="canary-body-fill" stroke="#18181B" stroke-width="8" stroke-linejoin="round" />
+                                
+                                <!-- Tail Feathers behind -->
+                                <path d="M 80 250 Q 40 260 55 285 Q 85 275 90 260 Z" class="canary-body-dark-fill" stroke="#18181B" stroke-width="6" />
+                            </g>
+
+                            <!-- Cute Light Belly Patch -->
+                            <g id="belly">
+                                <path d="M 200 160 
+                                         C 250 160 275 195 275 250 
+                                         C 275 300 240 325 200 325 
+                                         C 160 325 125 300 125 250 
+                                         C 125 195 150 160 200 160 Z" 
+                                      class="canary-belly-fill" opacity="0.95" />
+                            </g>
+
+                            <!-- Head Feather Tufts -->
+                            <g id="head-tuft">
+                                <path d="M 190 70 C 180 40 200 30 205 48 C 215 35 230 45 212 70 Z" class="canary-body-fill" stroke="#18181B" stroke-width="7" stroke-linejoin="round" />
+                            </g>
+
+                            <!-- Left Wing -->
+                            <g id="wing-left">
+                                <path d="M 90 180 C 50 190 45 245 90 260 C 115 268 125 230 115 195 Z" class="canary-body-dark-fill" stroke="#18181B" stroke-width="7" stroke-linejoin="round" />
+                            </g>
+
+                            <!-- Right Wing -->
+                            <g id="wing-right">
+                                <path d="M 310 180 C 350 190 355 245 310 260 C 285 268 275 230 285 195 Z" class="canary-body-dark-fill" stroke="#18181B" stroke-width="7" stroke-linejoin="round" />
+                            </g>
+
+                            <!-- Cheek Blush Spots -->
+                            <g id="cheeks">
+                                <ellipse cx="140" cy="185" rx="14" ry="9" fill="#FF8C00" opacity="0.35" />
+                                <ellipse cx="260" cy="185" rx="14" ry="9" fill="#FF8C00" opacity="0.35" />
+                            </g>
+
+                            <!-- EXPRESSIONS GROUP (Dynamic Variants via JS) -->
+                            <g id="expressions">
+                                
+                                <!-- VARIANT 1: ANGRY AT BUREAUCRACY (Default Initial) -->
+                                <g id="exp-angry">
+                                    <!-- Slanted Angry Eyebrows -->
+                                    <path d="M 130 132 L 172 148" stroke="#18181B" stroke-width="9" stroke-linecap="round" />
+                                    <path d="M 270 132 L 228 148" stroke="#18181B" stroke-width="9" stroke-linecap="round" />
+                                    <!-- Eyes -->
+                                    <circle cx="152" cy="165" r="18" fill="#18181B" />
+                                    <circle cx="248" cy="165" r="18" fill="#18181B" />
+                                    <!-- Eye Highlights -->
+                                    <circle cx="158" cy="160" r="6" fill="#FFFFFF" />
+                                    <circle cx="254" cy="160" r="6" fill="#FFFFFF" />
+                                </g>
+
+                                <!-- VARIANT 2: SUPER HAPPY / TRIUMPH (Hidden) -->
+                                <g id="exp-happy" class="hidden">
+                                    <!-- Happy Arc Eyes ^ ^ -->
+                                    <path d="M 132 168 Q 152 140 172 168" stroke="#18181B" stroke-width="9" stroke-linecap="round" fill="none" />
+                                    <path d="M 228 168 Q 248 140 268 168" stroke="#18181B" stroke-width="9" stroke-linecap="round" fill="none" />
+                                </g>
+
+                                <!-- VARIANT 3: WINKING (Hidden) -->
+                                <g id="exp-wink" class="hidden">
+                                    <!-- Open Right Eye -->
+                                    <circle cx="152" cy="165" r="18" fill="#18181B" />
+                                    <circle cx="158" cy="160" r="6" fill="#FFFFFF" />
+                                    <!-- Winking Left Arc -->
+                                    <path d="M 228 168 Q 248 145 268 168" stroke="#18181B" stroke-width="9" stroke-linecap="round" fill="none" />
+                                </g>
+
+                                <!-- VARIANT 4: PROUD HERO (Hidden) -->
+                                <g id="exp-proud" class="hidden">
+                                    <!-- Cool Sunglasses / Proud eyes -->
+                                    <path d="M 125 150 Q 200 160 275 150 L 270 175 Q 200 185 130 175 Z" fill="#18181B" />
+                                    <path d="M 140 158 L 180 158" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+                                </g>
+
+                                <!-- Chubby Beak -->
+                                <g id="beak">
+                                    <path d="M 180 175 Q 200 165 220 175 Q 200 210 180 175 Z" class="canary-accent-fill" stroke="#18181B" stroke-width="6" stroke-linejoin="round" />
+                                </g>
+
+                            </g> <!-- End Expressions -->
+
+                        </g> <!-- End Character Group -->
+
+
+                        <!-- PAPER DOCUMENT OVERLAY FOR TEARING ANIMATION -->
+                        <g id="paper-container">
+                            
+                            <!-- Whole Paper before Tear -->
+                            <g id="paper-whole" class="cursor-pointer" onclick="triggerTearAnimation()">
+                                <rect x="145" y="200" width="110" height="85" rx="6" fill="#FFFFFF" stroke="#18181B" stroke-width="5" />
+                                <!-- Dotted Red Tear Line -->
+                                <line x1="200" y1="200" x2="200" y2="285" stroke="#EF4444" stroke-width="4" stroke-dasharray="5 4" />
+                                <!-- Stamp & Fake Bureaucracy Text Lines -->
+                                <line x1="160" y1="215" x2="190" y2="215" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round" />
+                                <line x1="160" y1="228" x2="185" y2="228" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round" />
+                                <line x1="210" y1="215" x2="240" y2="215" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round" />
+                                <!-- Red Stamp "MODULO 31" -->
+                                <rect x="160" y="242" width="80" height="28" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-width="3" />
+                                <text x="200" y="260" text-anchor="middle" fill="#EF4444" font-size="10" font-weight="900" font-family="sans-serif">MODULO 31-B</text>
+                            </g>
+
+                            <!-- Torn Left Half (Animated via CSS) -->
+                            <g id="paper-left-torn" class="opacity-0 pointer-events-none">
+                                <path d="M 145 200 L 200 200 L 195 220 L 205 240 L 195 260 L 200 285 L 145 285 Z" fill="#FFFFFF" stroke="#18181B" stroke-width="5" stroke-linejoin="round" />
+                                <rect x="155" y="242" width="35" height="28" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="2" />
+                            </g>
+
+                            <!-- Torn Right Half (Animated via CSS) -->
+                            <g id="paper-right-torn" class="opacity-0 pointer-events-none">
+                                <path d="M 200 200 L 255 200 L 255 285 L 200 285 L 195 260 L 205 240 L 195 220 Z" fill="#FFFFFF" stroke="#18181B" stroke-width="5" stroke-linejoin="round" />
+                                <rect x="205" y="242" width="38" height="28" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="2" />
+                            </g>
+
+                            <!-- Rip Spark Flash -->
+                            <g id="rip-spark" class="opacity-0 pointer-events-none">
+                                <path d="M 200 180 L 210 205 L 230 210 L 212 225 L 220 248 L 200 235 L 180 248 L 188 225 L 170 210 L 190 205 Z" fill="#FACC15" stroke="#FF8C00" stroke-width="3" />
+                            </g>
+
+                        </g>
+
+                    </svg>
+                </div>
+
+                <!-- Primary Action Button -->
+                <div class="mt-4 flex flex-col sm:flex-row items-center gap-4 z-10 w-full max-w-md">
+                    <button id="btnRipAction" onclick="triggerTearAnimation()" class="w-full bg-gradient-to-r from-canary-400 via-amber-400 to-canary-orange hover:from-canary-500 hover:to-amber-600 text-slate-950 font-black text-sm py-4 px-6 rounded-2xl shadow-xl shadow-canary-400/20 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                        <span class="text-lg">📄✂️</span>
+                        <span>STRACCIA IL MODULO BUROCRATICO!</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Control Deck & Customizer (5 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Theme / Color State Selector -->
+                <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-4">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <span>🎨 Stato & Colore Mascotte</span>
+                    </h3>
+                    <p class="text-xs text-slate-300">
+                        Il Canarino varia colore in base allo stato dell'ufficio pubblico monitorato:
+                    </p>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <!-- Yellow Standard -->
+                        <button onclick="setMascotTheme('yellow')" class="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border-2 border-canary-400 flex flex-col items-center gap-2 transition-all group">
+                            <span class="w-6 h-6 rounded-full bg-canary-400 shadow-md group-hover:scale-110 transition-transform"></span>
+                            <span class="text-[11px] font-bold text-slate-200">Standard (Giallo)</span>
+                        </button>
+
+                        <!-- Red Alarm -->
+                        <button onclick="setMascotTheme('red')" class="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-red-500 flex flex-col items-center gap-2 transition-all group">
+                            <span class="w-6 h-6 rounded-full bg-red-500 shadow-md group-hover:scale-110 transition-transform"></span>
+                            <span class="text-[11px] font-bold text-slate-200">Allarme (Rosso)</span>
+                        </button>
+
+                        <!-- Green Virtuous -->
+                        <button onclick="setMascotTheme('green')" class="p-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500 flex flex-col items-center gap-2 transition-all group">
+                            <span class="w-6 h-6 rounded-full bg-emerald-500 shadow-md group-hover:scale-110 transition-transform"></span>
+                            <span class="text-[11px] font-bold text-slate-200">Virtuoso (Verde)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Expression Controls -->
+                <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-4">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <span>😃 Seleziona Espressione</span>
+                    </h3>
+
+                    <div class="grid grid-cols-2 gap-3 text-xs font-bold">
+                        <button onclick="setMascotExpression('angry')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center gap-2.5">
+                            <span>😠</span>
+                            <span>Arrabbiato PA</span>
+                        </button>
+                        <button onclick="setMascotExpression('happy')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center gap-2.5">
+                            <span>😄</span>
+                            <span>Felice / Vittoria</span>
+                        </button>
+                        <button onclick="setMascotExpression('wink')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center gap-2.5">
+                            <span>😉</span>
+                            <span>Ammiccante</span>
+                        </button>
+                        <button onclick="setMascotExpression('proud')" class="p-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 flex items-center gap-2.5">
+                            <span>😎</span>
+                            <span>Eroe Sburocratizzatore</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Export SVG Asset Box -->
+                <div class="glass-panel rounded-3xl p-6 border border-slate-800 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black uppercase tracking-wider text-slate-400">⚡ Codice Vettoriale SVG</h3>
+                        <button onclick="copySVGCode()" class="text-xs font-bold text-canary-400 hover:underline flex items-center gap-1">
+                            <span>Copia SVG</span>
+                            <span>📋</span>
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Puoi esportare direttamente questo SVG per incorporarlo nel sito web o nelle app mobile.</p>
+                    <textarea id="svgCodeBox" readonly rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[10px] text-slate-400 focus:outline-none custom-scrollbar">Loading SVG...</textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Design Principles Analysis Section -->
+        <section class="grid md:grid-cols-3 gap-6 pt-6">
+            <div class="glass-panel p-6 rounded-3xl border border-slate-800 space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-canary-400/10 text-canary-400 font-bold flex items-center justify-center text-lg border border-canary-400/20">
+                    🟢
+                </div>
+                <h3 class="font-extrabold text-white text-base">Riconoscibilità Immediata</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Forma a uovo/goccia pulita (ispirata al linguaggio visivo moderno di Duolingo). La silhouette rimane inconfondibile anche a soli 16x16 pixel di favIcon o logo aziendale.
+                </p>
+            </div>
+
+            <div class="glass-panel p-6 rounded-3xl border border-slate-800 space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-400/10 text-amber-400 font-bold flex items-center justify-center text-lg border border-amber-400/20">
+                    🎯
+                </div>
+                <h3 class="font-extrabold text-white text-base">Proporzione & Monocromo</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Testa e corpo fusi in un unico blocco cicciotto. Nessun gradiente sfumato complesso: solo colori solidi e linee di contorno spesse per garantire la stampa perfetta su magliette o timbri.
+                </p>
+            </div>
+
+            <div class="glass-panel p-6 rounded-3xl border border-slate-800 space-y-3">
+                <div class="w-10 h-10 rounded-2xl bg-red-400/10 text-red-400 font-bold flex items-center justify-center text-lg border border-red-400/20">
+                    🔥
+                </div>
+                <h3 class="font-extrabold text-white text-base">Gamification Civica</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    L'animazione del "fai a pezzi la carta" trasforma la frustrazione in catarsi. L'utente sente fisicamente di aver contribuito ad azzerare il modulo burocratico.
+                </p>
+            </div>
+        </section>
+
+        <!-- Merchandise Real-World Mockups -->
+        <section class="glass-panel rounded-3xl p-8 border border-slate-800 space-y-6">
+            <h3 class="text-xl font-extrabold text-white">Anteprima Merchandising & Sticker Fisici</h3>
+            
+            <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
+                <!-- Sticker Mockup -->
+                <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col items-center text-center space-y-4">
+                    <div class="w-32 h-32 bg-white rounded-full p-3 shadow-2xl flex items-center justify-center border-4 border-canary-400 transform hover:scale-105 transition-transform">
+                        <div class="text-center">
+                            <span class="text-4xl">🐤</span>
+                            <p class="text-[8px] font-black text-slate-950 uppercase tracking-tighter mt-1">UFFICIO SOTTO MONITORAGGIO</p>
+                            <p class="text-[7px] font-bold text-canary-600">BUROCANARINO.IT</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-300">Adesivo Rotondo Finitura Lucida</span>
+                </div>
+
+                <!-- Polo Embroidered Icon -->
+                <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col items-center text-center space-y-4">
+                    <div class="w-32 h-32 bg-slate-950 rounded-2xl p-4 border border-slate-800 flex items-center justify-center relative">
+                        <div class="text-canary-400 font-extrabold text-2xl border-2 border-canary-400 rounded-lg p-2">
+                            🐤
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-slate-300">Ricamo Discreto Polo Elegante</span>
+                </div>
+
+                <!-- App Icon -->
+                <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col items-center text-center space-y-4 sm:col-span-2 md:col-span-1">
+                    <div class="w-24 h-24 bg-gradient-to-tr from-amber-500 to-canary-400 rounded-3xl p-4 shadow-xl flex items-center justify-center text-4xl text-slate-950 font-black">
+                        🐤
+                    </div>
+                    <span class="text-xs font-bold text-slate-300">Icona App iOS & Android</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 glass-panel border border-canary-400 text-slate-100 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+        <span id="toastIcon" class="text-xl">✅</span>
+        <span id="toastMessage" class="text-xs font-bold">Azione completata!</span>
+    </div>
+
+    <script>
+        // State management
+        let isAnimating = false;
+        let currentTheme = 'yellow';
+        let currentExpression = 'angry';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSVGCodeBox();
+        });
+
+        // Trigger the tear paper vector animation
+        function triggerTearAnimation() {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            const mascotStage = document.getElementById('mascotStage');
+            const paperLeft = document.getElementById('paper-left-torn');
+            const paperRight = document.getElementById('paper-right-torn');
+            const ripSpark = document.getElementById('rip-spark');
+            const confetti = document.getElementById('confetti-group');
+
+            // Switch expression to angry during tear preparation
+            setMascotExpression('angry');
+
+            // Add animating CSS class to trigger keyframe sequence
+            mascotStage.classList.add('animating');
+
+            // Show torn paper elements
+            paperLeft.classList.remove('opacity-0');
+            paperRight.classList.remove('opacity-0');
+            ripSpark.classList.remove('opacity-0');
+
+            // Midpoint: Paper rips! Switch expression to Happy/Triumph
+            setTimeout(() => {
+                setMascotExpression('happy');
+                confetti.classList.remove('opacity-0');
+                triggerToast('CRAC! Modulo burocratico distrutto con successo!');
+            }, 600);
+
+            // Reset animation state after completion
+            setTimeout(() => {
+                mascotStage.classList.remove('animating');
+                paperLeft.classList.add('opacity-0');
+                paperRight.classList.add('opacity-0');
+                ripSpark.classList.add('opacity-0');
+                confetti.classList.add('opacity-0');
+                isAnimating = false;
+            }, 2400);
+        }
+
+        // Switch color theme (Yellow / Red / Green)
+        function setMascotTheme(theme) {
+            currentTheme = theme;
+            const mascotStage = document.getElementById('mascotStage');
+            const badge = document.getElementById('currentThemeBadge');
+
+            mascotStage.className = `w-full max-w-[380px] h-[380px] flex items-center justify-center relative mascot-glow theme-${theme} my-4`;
+
+            if(theme === 'yellow') {
+                badge.innerText = '🟡 Canarino Standard';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-canary-400 text-slate-950 shadow-md';
+            } else if(theme === 'red') {
+                badge.innerText = '🔴 Allarme Burocrazia';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-red-500 text-white shadow-md';
+                setMascotExpression('angry');
+            } else if(theme === 'green') {
+                badge.innerText = '🟢 Ufficio Virtuoso';
+                badge.className = 'px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500 text-slate-950 shadow-md';
+                setMascotExpression('happy');
+            }
+
+            updateSVGCodeBox();
+            triggerToast(`Stato mascotte aggiornato a: ${theme.toUpperCase()}`);
+        }
+
+        // Switch Expressions (Angry / Happy / Wink / Proud)
+        function setMascotExpression(exp) {
+            currentExpression = exp;
+            const expressions = ['angry', 'happy', 'wink', 'proud'];
+            
+            expressions.forEach(e => {
+                const el = document.getElementById(`exp-${e}`);
+                if (el) {
+                    if (e === exp) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                }
+            });
+
+            document.getElementById('currentExpressionBadge').innerText = `Espressione: ${exp.toUpperCase()}`;
+            updateSVGCodeBox();
+        }
+
+        function updateSVGCodeBox() {
+            const svgContent = document.getElementById('canarySVG').outerHTML;
+            document.getElementById('svgCodeBox').value = svgContent;
+        }
+
+        function copySVGCode() {
+            const codeBox = document.getElementById('svgCodeBox');
+            codeBox.select();
+            document.execCommand('copy');
+            triggerToast('Codice SVG copiato negli appunti!');
+        }
+
+        function triggerToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.innerText = msg;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
