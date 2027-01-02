@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>BUROCANARINO — Costruiamo uno Stato 10 volte più veloce</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        canary: {
+                            50: '#FEFCE8',
+                            100: '#FEF9C3',
+                            200: '#FEF08A',
+                            400: '#FACC15',
+                            500: '#EAB308',
+                            600: '#CA8A04',
+                            orange: '#FF8C00'
+                        },
+                        darkness: '#0B0F17',
+                        surface: '#161F30',
+                        brandRed: '#EF4444',
+                        brandGreen: '#10B981'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        html, body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Glassmorphism in Dark Mode, crisp cards in Light Mode */
+        .adaptive-panel {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+        }
+        .dark .adaptive-panel {
+            background: rgba(22, 31, 48, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+        }
+
+        .adaptive-header {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .dark .adaptive-header {
+            background: rgba(11, 15, 23, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Mascot SVG Dynamic Variables */
+        :root {
+            --canary-body: #FACC15;
+            --canary-body-dark: #EAB308;
+            --canary-belly: #FEF08A;
+            --canary-accent: #FF8C00;
+            --glow-color: rgba(250, 204, 21, 0.28);
+        }
+        .canary-body-fill { fill: var(--canary-body); transition: fill 0.3s ease; }
+        .canary-body-dark-fill { fill: var(--canary-body-dark); transition: fill 0.3s ease; }
+        .canary-belly-fill { fill: var(--canary-belly); transition: fill 0.3s ease; }
+        .canary-accent-fill { fill: var(--canary-accent); transition: fill 0.3s ease; }
+
+        .mascot-glow {
+            filter: drop-shadow(0 12px 24px rgba(234, 179, 8, 0.25));
+        }
+        .dark .mascot-glow {
+            filter: drop-shadow(0 0 38px rgba(250, 204, 21, 0.32));
+        }
+
+        /* MASCOT ANIMATION KEYFRAMES */
+        @keyframes floatIdle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(1deg); }
+        }
+        .animate-idle {
+            animation: floatIdle 3s ease-in-out infinite;
+        }
+
+        .animating #character-group {
+            animation: squishPrepare 0.4s ease-in-out forwards, flyUpTriumph 1.2s 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .animating #wing-left {
+            animation: wingFlapLeft 0.2s 0.9s ease-in-out 6 alternate forwards;
+            transform-origin: 130px 180px;
+        }
+        .animating #wing-right {
+            animation: wingFlapRight 0.2s 0.9s ease-in-out 6 alternate forwards;
+            transform-origin: 270px 180px;
+        }
+        .animating #paper-whole {
+            animation: paperShake 0.4s ease-in-out forwards, paperDisappear 0.1s 0.45s forwards;
+            transform-origin: 200px 220px;
+        }
+        .animating #paper-left-torn {
+            animation: tearLeftFall 0.8s 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            transform-origin: 180px 220px;
+        }
+        .animating #paper-right-torn {
+            animation: tearRightFall 0.8s 0.45s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            transform-origin: 220px 220px;
+        }
+        .animating #rip-spark {
+            animation: sparkPop 0.3s 0.4s ease-out forwards;
+            transform-origin: 200px 210px;
+        }
+        .animating #confetti-group {
+            animation: confettiBurst 1s 0.8s ease-out forwards;
+        }
+
+        @keyframes squishPrepare {
+            0% { transform: scale(1) translateY(0); }
+            50% { transform: scale(1.08, 0.92) translateY(12px); }
+            100% { transform: scale(0.95, 1.05) translateY(-5px); }
+        }
+        @keyframes paperShake {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-5deg) scale(1.05); }
+            40% { transform: rotate(5deg) scale(1.1); }
+            60% { transform: rotate(-8deg) scale(1.15); }
+            80% { transform: rotate(8deg) scale(1.2); }
+        }
+        @keyframes paperDisappear {
+            to { opacity: 0; visibility: hidden; }
+        }
+        @keyframes tearLeftFall {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+            100% { opacity: 0; transform: translate(-70px, 140px) rotate(-45deg); }
+        }
+        @keyframes tearRightFall {
+            0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+            100% { opacity: 0; transform: translate(70px, 140px) rotate(45deg); }
+        }
+        @keyframes sparkPop {
+            0% { opacity: 0; transform: scale(0.2); }
+            50% { opacity: 1; transform: scale(1.5); }
+            100% { opacity: 0; transform: scale(2); }
+        }
+        @keyframes wingFlapLeft {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-40deg) translateY(-10px); }
+        }
+        @keyframes wingFlapRight {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(40deg) translateY(-10px); }
+        }
+        @keyframes flyUpTriumph {
+            0% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-42px) scale(1.1); }
+            70% { transform: translateY(-28px) scale(1.06); }
+            100% { transform: translateY(-36px) scale(1.08); }
+        }
+        @keyframes confettiBurst {
+            0% { opacity: 0; transform: translateY(20px) scale(0.5); }
+            50% { opacity: 1; transform: translateY(-30px) scale(1.2); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.4); }
+        }
+
+        /* Range Slider Styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: #EAB308;
+            border: 3px solid #18181B;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(234, 179, 8, 0.45);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: #EAB308;
+            border: 3px solid #18181B;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(234, 179, 8, 0.45);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-darkness dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-300 selection:bg-canary-400 selection:text-slate-950">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 adaptive-header border-b border-slate-200 dark:border-slate-800/80 transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            
+            <!-- Brand Logo -->
+            <a href="#top" class="flex items-center gap-2.5 group min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-canary-400 border-2 border-slate-900 flex items-center justify-center p-1 shadow-sm group-hover:scale-105 transition-transform shrink-0">
+                    <!-- Mini Canary Icon -->
+                    <svg class="w-7 h-7" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                        <path d="M50 14 C74 14 86 32 86 56 C86 80 70 90 50 90 C30 90 14 80 14 56 C14 32 26 14 50 14 Z" fill="#FACC15" stroke="#18181B" stroke-width="6"/>
+                        <circle cx="37" cy="46" r="6" fill="#18181B"/>
+                        <circle cx="63" cy="46" r="6" fill="#18181B"/>
+                        <circle cx="39" cy="44" r="2" fill="#FFFFFF"/>
+                        <circle cx="65" cy="44" r="2" fill="#FFFFFF"/>
+                        <path d="M42 54 Q50 50 58 54 Q50 68 42 54 Z" fill="#FF8C00" stroke="#18181B" stroke-width="4" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <span class="font-black text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white block leading-none">
+                        BURO<span class="text-canary-500 dark:text-canary-400">CANARINO</span>
+                    </span>
+                    <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 hidden sm:block mt-0.5">
+                        Uno Stato 10 volte più veloce
+                    </span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-bold text-slate-600 dark:text-slate-300" aria-label="Menu principale">
+                <a href="#uffici" class="hover:text-slate-950 dark:hover:text-canary-400 transition-colors">Classifica Uffici</a>
+                <a href="#patto" class="hover:text-slate-950 dark:hover:text-canary-400 transition-colors">Patto del Canarino</a>
+                <a href="#dietro-le-quinte" class="hover:text-slate-950 dark:hover:text-canary-400 transition-colors">Comunità &amp; Sostegno</a>
+            </nav>
+
+            <!-- Right Actions: Light/Dark Pill Switch + CTA -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Theme Switcher Pill (Always visible) -->
+                <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Cambia tema chiaro o scuro"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-extrabold border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-canary-400 hover:border-canary-500 dark:hover:border-canary-400 transition-all shadow-sm">
+                    <span id="themeIcon" class="text-sm leading-none">🌙</span>
+                    <span id="themeLabel" class="hidden xs:inline sm:inline">Scuro</span>
+                </button>
+
+                <!-- Primary Header CTA (Desktop/Tablet) -->
+                <button type="button" onclick="openReportModal()"
+                    class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-canary-400 hover:bg-canary-500 text-slate-950 font-extrabold text-xs border-2 border-slate-900 shadow-[0_3px_0_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all">
+                    <span>📣</span>
+                    <span>Segnala un'attesa</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION: IL SOGNO + MASCOTTE ==================== -->
+    <section id="top" class="relative overflow-hidden py-10 sm:py-14 lg:py-20 border-b border-slate-200 dark:border-slate-800/80 bg-gradient-to-b from-white via-slate-50 to-slate-50 dark:from-slate-900/70 dark:via-darkness dark:to-darkness">
+        <!-- Subtle Radial Glow -->
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-canary-200/40 via-transparent to-transparent dark:from-canary-400/10 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                
+                <!-- LEFT COLUMN: IL SOGNO -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-canary-100 dark:bg-canary-400/15 border border-canary-400/60 dark:border-canary-400/30 text-xs font-extrabold text-slate-900 dark:text-canary-400">
+                        <span class="w-2 h-2 rounded-full bg-canary-500 dark:bg-canary-400 animate-pulse"></span>
+                        <span>Occasione storica per l'Italia</span>
+                    </div>
+
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-950 dark:text-white leading-[1.12]">
+                        Uno stato più leggero&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; <span class="text-canary-600 dark:text-canary-400">per servizi migliori</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+                        Nei prossimi 10 anni <strong class="text-slate-950 dark:text-white">1,4 milioni di dipendenti pubblici</strong> lasceranno il lavoro. Sostituiamo la carta e i lavori ripetitivi con <strong class="text-slate-950 dark:text-white">Intelligenza Artificiale e servizi digitali</strong>. Meno attese e miliardi di tasse in meno.
+                    </p>
+
+                    <!-- 3 Mini-Box Metriche -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+                        <div class="adaptive-panel rounded-2xl p-4">
+                            <p class="text-2xl font-black text-canary-600 dark:text-canary-400">1 su 3</p>
+                            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">1,4 mln in pensione in 10 anni — INPS</p>
+                        </div>
+                        <div class="adaptive-panel rounded-2xl p-4">
+                            <p class="text-2xl font-black text-emerald-600 dark:text-emerald-400">Zero carta</p>
+                            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">AI al posto dei processi ripetitivi</p>
+                        </div>
+                        <div class="adaptive-panel rounded-2xl p-4">
+                            <p class="text-2xl font-black text-slate-900 dark:text-white">Miliardi risparmiati</p>
+                            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-1">Più servizi, meno tasse</p>
+                        </div>
+                    </div>
+
+                    <!-- Primary CTAs -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+                        <button type="button" onclick="openReportModal()"
+                            class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-canary-400 hover:bg-canary-500 text-slate-950 font-black text-sm border-2 border-slate-900 shadow-[0_4px_0_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all">
+                            <span class="text-base">📣</span>
+                            <span>Segnala un'attesa</span>
+                        </button>
+                        <a href="#uffici"
+                            class="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-extrabold text-sm border-2 border-slate-200 dark:border-slate-700 transition-all">
+                            <span>Esplora gli uffici</span>
+                            <span aria-hidden="true">↓</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: MASCOTTE VETTORIALE INTERATTIVA -->
+                <div class="lg:col-span-5 flex flex-col items-center">
+                    <div class="adaptive-panel rounded-3xl p-6 sm:p-8 w-full max-w-md flex flex-col items-center text-center relative overflow-hidden">
+                        
+                        <!-- Interactive Mascot Stage -->
+                        <div id="mascotStage" onclick="triggerTearAnimation()" role="button" tabindex="0" aria-label="Clicca per far strappare il modulo burocratico al Canarino"
+                            class="w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center relative mascot-glow cursor-pointer select-none">
+                            
+                            <!-- EXACT VECTOR SVG MASCOT -->
+                            <svg id="canarySVG" class="w-full h-full overflow-visible" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Confetti Particles -->
+                                <g id="confetti-group" class="opacity-0 pointer-events-none">
+                                    <circle cx="120" cy="100" r="6" fill="#FACC15" />
+                                    <circle cx="280" cy="90" r="8" fill="#FF8C00" />
+                                    <rect x="90" y="140" width="10" height="10" rx="2" fill="#10B981" transform="rotate(25 90 140)" />
+                                    <rect x="300" y="130" width="12" height="12" rx="3" fill="#EF4444" transform="rotate(-15 300 130)" />
+                                    <circle cx="200" cy="60" r="7" fill="#3B82F6" />
+                                </g>
+
+                                <!-- MAIN CHARACTER GROUP -->
+                                <g id="character-group" class="animate-idle">
+                                    <!-- Drop Shadow Ground -->
+                                    <ellipse id="shadow" cx="200" cy="355" rx="75" ry="12" fill="#000000" opacity="0.22" />
+
+                                    <!-- Stubby Feet -->
+                                    <g id="feet">
+                                        <path d="M 165 330 C 165 345 150 350 140 350 C 135 350 135 342 145 340 C 155 338 160 330 165 330 Z" class="canary-accent-fill" />
+                                        <ellipse cx="160" cy="342" rx="12" ry="6" class="canary-accent-fill" />
+                                        <path d="M 235 330 C 235 345 250 350 260 350 C 265 350 265 342 255 340 C 245 338 240 330 235 330 Z" class="canary-accent-fill" />
+                                        <ellipse cx="240" cy="342" rx="12" ry="6" class="canary-accent-fill" />
+                                    </g>
+
+                                    <!-- Chubby Body (Duolingo Egg) -->
+                                    <g id="body">
+                                        <path d="M 200 65 C 285 65 325 125 325 215 C 325 305 270 340 200 340 C 130 340 75 305 75 215 C 75 125 115 65 200 65 Z"
+                                              class="canary-body-fill" stroke="#18181B" stroke-width="8" stroke-linejoin="round" />
+                                        <path d="M 80 250 Q 40 260 55 285 Q 85 275 90 260 Z" class="canary-body-dark-fill" stroke="#18181B" stroke-width="6" />
+                                    </g>
+
+                                    <!-- Cute Light Belly Patch -->
+                                    <g id="belly">
+                                        <path d="M 200 160 C 250 160 275 195 275 250 C 275 300 240 325 200 325 C 160 325 125 300 125 250 C 125 195 150 160 200 160 Z"
+                                              class="canary-belly-fill" opacity="0.95" />
+                                    </g>
+
+                                    <!-- Head Feather Tufts -->
+                                    <g id="head-tuft">
+                                        <path d="M 190 70 C 180 40 200 30 205 48 C 215 35 230 45 212 70 Z" class="canary-body-fill" stroke="#18181B" stroke-width="7" stroke-linejoin="round" />
+                                    </g>
+
+                                    <!-- Left Wing -->
+                                    <g id="wing-left">
+                                        <path d="M 90 180 C 50 190 45 245 90 260 C 115 268 125 230 115 195 Z" class="canary-body-dark-fill" stroke="#18181B" stroke-width="7" stroke-linejoin="round" />
+                                    </g>
+
+                                    <!-- Right Wing -->
+                                    <g id="wing-right">
+                                        <path d="M 310 180 C 350 190 355 245 310 260 C 285 268 275 230 285 195 Z" class="canary-body-dark-fill" stroke="#18181B" stroke-width="7" stroke-linejoin="round" />
+                                    </g>
+
+                                    <!-- Cheek Blush Spots -->
+                                    <g id="cheeks">
+                                        <ellipse cx="140" cy="185" rx="14" ry="9" fill="#FF8C00" opacity="0.35" />
+                                        <ellipse cx="260" cy="185" rx="14" ry="9" fill="#FF8C00" opacity="0.35" />
+                                    </g>
+
+                                    <!-- EXPRESSIONS GROUP -->
+                                    <g id="expressions">
+                                        <!-- ANGRY (Default) -->
+                                        <g id="exp-angry">
+                                            <path d="M 130 132 L 172 148" stroke="#18181B" stroke-width="9" stroke-linecap="round" />
+                                            <path d="M 270 132 L 228 148" stroke="#18181B" stroke-width="9" stroke-linecap="round" />
+                                            <circle cx="152" cy="165" r="18" fill="#18181B" />
+                                            <circle cx="248" cy="165" r="18" fill="#18181B" />
+                                            <circle cx="158" cy="160" r="6" fill="#FFFFFF" />
+                                            <circle cx="254" cy="160" r="6" fill="#FFFFFF" />
+                                        </g>
+
+                                        <!-- HAPPY / TRIUMPH -->
+                                        <g id="exp-happy" class="hidden">
+                                            <path d="M 132 168 Q 152 140 172 168" stroke="#18181B" stroke-width="9" stroke-linecap="round" fill="none" />
+                                            <path d="M 228 168 Q 248 140 268 168" stroke="#18181B" stroke-width="9" stroke-linecap="round" fill="none" />
+                                        </g>
+
+                                        <!-- WINK -->
+                                        <g id="exp-wink" class="hidden">
+                                            <circle cx="152" cy="165" r="18" fill="#18181B" />
+                                            <circle cx="158" cy="160" r="6" fill="#FFFFFF" />
+                                            <path d="M 228 168 Q 248 145 268 168" stroke="#18181B" stroke-width="9" stroke-linecap="round" fill="none" />
+                                        </g>
+
+                                        <!-- PROUD -->
+                                        <g id="exp-proud" class="hidden">
+                                            <path d="M 125 150 Q 200 160 275 150 L 270 175 Q 200 185 130 175 Z" fill="#18181B" />
+                                            <path d="M 140 158 L 180 158" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+                                        </g>
+
+                                        <!-- Beak -->
+                                        <g id="beak">
+                                            <path d="M 180 175 Q 200 165 220 175 Q 200 210 180 175 Z" class="canary-accent-fill" stroke="#18181B" stroke-width="6" stroke-linejoin="round" />
+                                        </g>
+                                    </g>
+                                </g>
+
+                                <!-- PAPER DOCUMENT OVERLAY -->
+                                <g id="paper-container">
+                                    <g id="paper-whole">
+                                        <rect x="145" y="200" width="110" height="85" rx="6" fill="#FFFFFF" stroke="#18181B" stroke-width="5" />
+                                        <line x1="200" y1="200" x2="200" y2="285" stroke="#EF4444" stroke-width="4" stroke-dasharray="5 4" />
+                                        <line x1="160" y1="215" x2="190" y2="215" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round" />
+                                        <line x1="160" y1="228" x2="185" y2="228" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round" />
+                                        <line x1="210" y1="215" x2="240" y2="215" stroke="#9CA3AF" stroke-width="4" stroke-linecap="round" />
+                                        <rect x="160" y="242" width="80" height="28" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-width="3" />
+                                        <text x="200" y="260" text-anchor="middle" fill="#EF4444" font-size="10" font-weight="900" font-family="sans-serif">MODULO 31-B</text>
+                                    </g>
+
+                                    <g id="paper-left-torn" class="opacity-0 pointer-events-none">
+                                        <path d="M 145 200 L 200 200 L 195 220 L 205 240 L 195 260 L 200 285 L 145 285 Z" fill="#FFFFFF" stroke="#18181B" stroke-width="5" stroke-linejoin="round" />
+                                        <rect x="155" y="242" width="35" height="28" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="2" />
+                                    </g>
+
+                                    <g id="paper-right-torn" class="opacity-0 pointer-events-none">
+                                        <path d="M 200 200 L 255 200 L 255 285 L 200 285 L 195 260 L 205 240 L 195 220 Z" fill="#FFFFFF" stroke="#18181B" stroke-width="5" stroke-linejoin="round" />
+                                        <rect x="205" y="242" width="38" height="28" rx="3" fill="#FEE2E2" stroke="#EF4444" stroke-width="2" />
+                                    </g>
+
+                                    <g id="rip-spark" class="opacity-0 pointer-events-none">
+                                        <path d="M 200 180 L 210 205 L 230 210 L 212 225 L 220 248 L 200 235 L 180 248 L 188 225 L 170 210 L 190 205 Z" fill="#FACC15" stroke="#FF8C00" stroke-width="3" />
+                                    </g>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Action Button -->
+                        <button type="button" onclick="triggerTearAnimation()"
+                            class="mt-2 w-full py-3.5 px-5 rounded-2xl bg-slate-900 dark:bg-canary-400 hover:bg-slate-800 dark:hover:bg-canary-500 text-white dark:text-slate-950 font-black text-xs sm:text-sm transition-all active:scale-[0.98] shadow-md flex items-center justify-center gap-2">
+                            <span>✂️</span>
+                            <span>Straccia il modulo burocratico!</span>
+                        </button>
+
+                        <!-- Community Counter -->
+                        <p class="mt-3 text-xs font-bold text-slate-500 dark:text-slate-400">
+                            Moduli stracciati dalla community: <strong id="rippedCounter" class="text-slate-900 dark:text-canary-400">14.281</strong>
+                        </p>
+                    </div>
+
+                    <!-- Iconic 1-line phrase -->
+                  <p class="mt-4 text-xs sm:text-sm text-center text-slate-500 dark:text-slate-400 max-w-md leading-relaxed font-medium"> Come il canarino in miniera segnala il pericolo, Burocanarino accende la luce sugli uffici bloccati e premia quelli veloci. </p>
+                    <p class="mt-4 text-xs sm:text-sm text-center text-slate-500 dark:text-slate-400 max-w-md leading-relaxed font-medium"><a href="burocanarino_mascot_studio.html">Anima il canarino</a> &nbsp;&nbsp;</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SEZIONE CLASSIFICA UFFICI ==================== -->
+    <main id="uffici" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 flex-1 w-full space-y-8">
+        
+        <!-- Header Sezione -->
+        <div class="space-y-2.5 max-w-3xl">
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-950 dark:text-white">
+                Come funzionano gli uffici in Italia?
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          Valutiamo&nbsp;la qualità dei nostri uffici.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 italic">
+                Esempi dimostrativi del modello — per partire con dati solidi, attiveremo il monitoraggio un settore alla volta.
+            </p>
+        </div>
+
+        <!-- Switch 2 Tab Grandi (Rosso vs Verde) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" id="tabRed" onclick="switchStatusTab('red')"
+                class="flex items-center justify-center gap-3 p-4 rounded-2xl border-2 font-extrabold text-sm transition-all bg-red-50 dark:bg-red-500/15 border-red-500 text-red-700 dark:text-red-400 shadow-sm">
+                <!-- Mini Red Angry Canary -->
+                <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                    <path d="M50 14 C74 14 86 32 86 56 C86 80 70 90 50 90 C30 90 14 80 14 56 C14 32 26 14 50 14 Z" fill="#EF4444" stroke="#18181B" stroke-width="6"/>
+                    <path d="M30 36 L44 43" stroke="#18181B" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M70 36 L56 43" stroke="#18181B" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="37" cy="50" r="5.5" fill="#18181B"/>
+                    <circle cx="63" cy="50" r="5.5" fill="#18181B"/>
+                    <path d="M43 58 Q50 54 57 58 Q50 69 43 58 Z" fill="#991B1B" stroke="#18181B" stroke-width="4"/>
+                </svg>
+                <span>🔴 Canarino Rosso — Dove si aspetta troppo</span>
+            </button>
+
+            <button type="button" id="tabGreen" onclick="switchStatusTab('green')"
+                class="flex items-center justify-center gap-3 p-4 rounded-2xl border-2 font-extrabold text-sm transition-all bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-emerald-500">
+                <!-- Mini Green Happy Canary -->
+                <svg class="w-8 h-8 shrink-0" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                    <path d="M50 14 C74 14 86 32 86 56 C86 80 70 90 50 90 C30 90 14 80 14 56 C14 32 26 14 50 14 Z" fill="#10B981" stroke="#18181B" stroke-width="6"/>
+                    <path d="M30 50 Q37 40 44 50" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                    <path d="M56 50 Q63 40 70 50" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                    <path d="M43 58 Q50 54 57 58 Q50 69 43 58 Z" fill="#047857" stroke="#18181B" stroke-width="4"/>
+                </svg>
+                <span>🟢 Canarino Verde — Gli uffici che funzionano</span>
+            </button>
+        </div>
+
+        <!-- Filtri Categoria + Ricerca + Ordinamento -->
+        <div class="space-y-4">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="categoryButtons">
+                <button type="button" data-cat="all" onclick="setCategory('all')" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-900 dark:border-canary-400 bg-slate-900 dark:bg-canary-400 text-white dark:text-slate-950 transition-all">
+                    Tutti
+                </button>
+                <button type="button" data-cat="passaporti" onclick="setCategory('passaporti')" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all">
+                    🛂 Passaporti
+                </button>
+                <button type="button" data-cat="comune" onclick="setCategory('comune')" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all">
+                    🏛️ Comune &amp; Casa
+                </button>
+                <button type="button" data-cat="sanita" onclick="setCategory('sanita')" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all">
+                    🏥 Sanità &amp; Visite
+                </button>
+                <button type="button" data-cat="pensioni" onclick="setCategory('pensioni')" class="cat-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all">
+                    💼 Pensioni &amp; Lavoro
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-8 relative">
+                    <input type="search" id="searchInput" oninput="renderOffices()" placeholder="Cerca città, ufficio o pratica..."
+                        class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-canary-500 transition-colors">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+                <div class="md:col-span-4 flex items-center gap-2">
+                    <label for="sortSelect" class="text-xs font-bold text-slate-500 dark:text-slate-400 shrink-0">Ordina:</label>
+                    <select id="sortSelect" onchange="renderOffices()"
+                        class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:outline-none focus:border-canary-500">
+                        <option value="slowest">Più lenti prima</option>
+                        <option value="highest">Voto più alto</option>
+                        <option value="reports">Più segnalazioni</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Griglia Uffici -->
+        <div id="officesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Popolato da JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyOffices" class="hidden adaptive-panel rounded-2xl p-10 text-center space-y-3">
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">Nessun ufficio trovato con questi filtri.</p>
+            <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-canary-400 text-slate-950 font-extrabold text-xs">
+                Mostra tutti gli uffici
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== SEZIONE IL PATTO DEL CANARINO ==================== -->
+    <section id="patto" class="scroll-mt-20 py-14 sm:py-20 border-y border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                
+                <!-- Left: Il Patto (3 punti chiari) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="flex items-center gap-3">
+                        <!-- Mini Canary with Sunglasses (exp-proud) -->
+                        <div class="w-12 h-12 rounded-2xl bg-canary-100 dark:bg-canary-400/15 border border-canary-400/50 flex items-center justify-center p-1 shrink-0">
+                            <svg class="w-9 h-9" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                                <path d="M50 14 C74 14 86 32 86 56 C86 80 70 90 50 90 C30 90 14 80 14 56 C14 32 26 14 50 14 Z" fill="#FACC15" stroke="#18181B" stroke-width="6"/>
+                                <path d="M26 42 Q50 47 74 42 L71 54 Q50 58 29 54 Z" fill="#18181B"/>
+                                <path d="M33 46 L45 46" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+                                <path d="M43 60 Q50 56 57 60 Q50 71 43 60 Z" fill="#FF8C00" stroke="#18181B" stroke-width="4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl sm:text-3xl font-black text-slate-950 dark:text-white leading-tight">
+                                Il Patto del Canarino
+                            </h2>
+                            <p class="text-xs font-bold text-canary-600 dark:text-canary-400">Proposta apartitica per modernizzare lo Stato</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                        Un impegno chiaro e apartitico che chiediamo a Sindaci, Parlamentari e Partiti: usare i pensionamenti dei prossimi 10 anni per modernizzare lo Stato.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div class="flex gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                            <span class="w-8 h-8 rounded-xl bg-canary-400 text-slate-950 font-black text-sm flex items-center justify-center shrink-0">1</span>
+                            <div>
+                                <h3 class="font-extrabold text-slate-950 dark:text-white text-sm">Automazione al posto della carta</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                                    Sostituire i compiti amministrativi ripetitivi con AI e software moderni man mano che le persone vanno in pensione. Medici, infermieri, insegnanti e sicurezza non si toccano.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                            <span class="w-8 h-8 rounded-xl bg-emerald-500 text-white font-black text-sm flex items-center justify-center shrink-0">2</span>
+                            <div>
+                                <h3 class="font-extrabold text-slate-950 dark:text-white text-sm">Regola 90/10</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                                    Il 90% dei risparmi va a tagliare tasse e debito degli italiani. Il 10% premia i dipendenti pubblici che fanno funzionare meglio gli uffici, ma solo se i tempi d'attesa calano davvero.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-3.5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                            <span class="w-8 h-8 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-black text-sm flex items-center justify-center shrink-0">3</span>
+                            <div>
+                                <h3 class="font-extrabold text-slate-950 dark:text-white text-sm">Tempi visibili a tutti</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">
+                                    Ogni ufficio mostra pubblicamente i propri tempi di risposta. Chi migliora conquista il Canarino Verde.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="button" onclick="openModal('pactModal')"
+                            class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-900 dark:bg-canary-400 hover:bg-slate-800 dark:hover:bg-canary-500 text-white dark:text-slate-950 font-black text-sm transition-all shadow-md">
+                            Sostieni o firma il Patto
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Simulatore Interattivo 90/10 -->
+                <div class="lg:col-span-5">
+                    <div class="adaptive-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                        <div class="space-y-1.5">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-canary-600 dark:text-canary-400">Simulatore Impatto</span>
+                            <h3 class="text-lg font-black text-slate-950 dark:text-white">Quanto può risparmiare l'Italia?</h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">
+                                Basato su un costo medio di €45.000/anno per posizione amministrativa non sostituita grazie al digitale.
+                            </p>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-baseline gap-2">
+                                <label for="rolesSlider" class="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                    Quanti ruoli burocratici ripetitivi trasformiamo in digitale in 10 anni?
+                                </label>
+                            </div>
+                            <div class="text-center py-2">
+                                <span id="rolesValueLbl" class="text-3xl font-black text-slate-950 dark:text-canary-400">200.000</span>
+                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 block">posizioni amministrative</span>
+                            </div>
+                            <input type="range" id="rolesSlider" min="50000" max="400000" step="10000" value="200000" oninput="updateSimulator()"
+                                class="w-full bg-slate-200 dark:bg-slate-800">
+                            <div class="flex justify-between text-[11px] font-semibold text-slate-400">
+                                <span>50.000</span>
+                                <span>400.000</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+                            <div class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Risparmio totale annuo</span>
+                                <span id="simTotal" class="text-lg font-black text-slate-950 dark:text-white">€9,0 Mld/anno</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-800 dark:text-emerald-300">90% per ridurre tasse e debito</span>
+                                <span id="simTax" class="text-lg font-black text-emerald-700 dark:text-emerald-400">€8,1 Mld/anno</span>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-canary-50 dark:bg-canary-400/15 border border-canary-300 dark:border-canary-400/30 flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-900 dark:text-canary-300">10% premi ai dipendenti più bravi</span>
+                                <span id="simBonus" class="text-lg font-black text-amber-700 dark:text-canary-400">€0,9 Mld/anno</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== SEZIONE FINALE DISCRETA: DIETRO LE QUINTE ==================== -->
+    <section id="dietro-le-quinte" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16 w-full space-y-8">
+        <div class="max-w-2xl space-y-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dietro le quinte</span>
+            <h2 class="text-2xl font-black text-slate-950 dark:text-white">Comunità, Trasparenza e Sostegno</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Card 1: Comunità BuroTech Open -->
+            <div class="adaptive-panel rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-2.5">
+                    <span class="text-2xl">🛠️</span>
+                    <h3 class="text-base font-extrabold text-slate-950 dark:text-white">Comunità BuroTech Open</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Cittadini, ingegneri e sviluppatori volontari che condividono gratuitamente idee e software open-source per aiutare gli uffici pubblici a velocizzarsi. Zero consulenze a pagamento alle PA, zero conflitti d'interesse.
+                    </p>
+                </div>
+                <button type="button" onclick="openModal('volunteerModal')"
+                    class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-extrabold text-xs transition-colors">
+                    Partecipa come volontario
+                </button>
+            </div>
+
+            <!-- Card 2: Indipendente e con dati aperti -->
+            <div class="adaptive-panel rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-2.5">
+                    <span class="text-2xl">📊</span>
+                    <h3 class="text-base font-extrabold text-slate-950 dark:text-white">Indipendente e con dati aperti</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Iniziativa civica senza partiti, ispirata a progetti come <strong class="text-slate-900 dark:text-white">DoveVannoINostriSoldi</strong>. Tutto il metodo di calcolo è aperto e verificabile.
+                    </p>
+                </div>
+                <a href="https://www.dovevannoinostrisoldi.it/" target="_blank" rel="noopener noreferrer"
+                    class="w-full py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white font-extrabold text-xs text-center transition-colors">
+                    Visita DoveVannoINostriSoldi ↗
+                </a>
+            </div>
+
+            <!-- Card 3: Sostieni il progetto (stile Wikipedia) -->
+            <div class="adaptive-panel rounded-2xl p-6 flex flex-col justify-between space-y-5">
+                <div class="space-y-2.5">
+                    <span class="text-2xl">💛</span>
+                    <h3 class="text-base font-extrabold text-slate-950 dark:text-white">Sostieni il progetto</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Niente pubblicità e niente sponsor politici. Se vuoi aiutarci a coprire i costi dei server, scegli un contributo libero.
+                    </p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="selectDonation(3, this)" class="don-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">€3</button>
+                        <button type="button" onclick="selectDonation(5, this)" class="don-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border-2 border-slate-900 dark:border-canary-400 bg-canary-400 text-slate-950">€5</button>
+                        <button type="button" onclick="selectDonation(10, this)" class="don-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">€10</button>
+                        <button type="button" onclick="selectDonation('custom', this)" class="don-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200">Altro</button>
+                    </div>
+                    <input type="number" id="customDonInput" min="1" placeholder="Importo in €" class="hidden w-full mt-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-canary-500">
+                </div>
+                <button type="button" onclick="submitDonation()"
+                    class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-canary-400 hover:bg-slate-800 dark:hover:bg-canary-500 text-white dark:text-slate-950 font-extrabold text-xs transition-colors">
+                    Contribuisci ai server (Demo)
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-950 pt-8 pb-24 md:py-10 text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <p class="font-bold text-slate-700 dark:text-slate-300">
+                © 2027 BUROCANARINO — Progetto civico indipendente e open-source.
+            </p>
+            <div class="flex flex-wrap justify-center gap-5 font-semibold">
+                <a href="#uffici" class="hover:text-slate-900 dark:hover:text-canary-400">Classifica Uffici</a>
+                <a href="#patto" class="hover:text-slate-900 dark:hover:text-canary-400">Patto del Canarino</a>
+                <a href="https://www.dovevannoinostrisoldi.it/" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 dark:hover:text-canary-400">DoveVannoINostriSoldi ↗</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MOBILE FIXED BOTTOM BAR ==================== -->
+    <nav aria-label="Azioni rapide mobile" class="md:hidden fixed bottom-0 inset-x-0 z-40 adaptive-header border-t border-slate-200 dark:border-slate-800 px-3 pt-2.5 safe-bottom shadow-[0_-6px_20px_rgba(0,0,0,0.08)]">
+        <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
+            <button type="button" onclick="openReportModal()"
+                class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-canary-400 text-slate-950 font-black text-xs border-2 border-slate-900">
+                <span>📣</span>
+                <span>Segnala un'attesa</span>
+            </button>
+            <a href="#patto"
+                class="flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white font-extrabold text-xs border border-slate-800 dark:border-slate-700">
+                <span>📜</span>
+                <span>Patto del Canarino</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- ==================== MODALE 1: DETTAGLIO UFFICIO ==================== -->
+    <div id="detailModal" onclick="handleBackdropClick(event, 'detailModal')" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-surface w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 max-h-[90vh] overflow-y-auto relative shadow-2xl">
+            <button type="button" onclick="closeModal('detailModal')" aria-label="Chiudi" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-bold flex items-center justify-center">✕</button>
+            <div id="detailModalContent"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE 2: SEGNALA UN'ATTESA (2 STEP) ==================== -->
+    <div id="reportModal" onclick="handleBackdropClick(event, 'reportModal')" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-surface w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 max-h-[92vh] overflow-y-auto relative shadow-2xl">
+            <button type="button" onclick="closeModal('reportModal')" aria-label="Chiudi" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-bold flex items-center justify-center">✕</button>
+
+            <!-- STEP 1: FORM SEMPLICE -->
+            <div id="reportStep1" class="space-y-5">
+                <div class="space-y-1.5 pr-8">
+                    <span class="inline-block px-2.5 py-1 rounded-lg bg-canary-100 dark:bg-canary-400/15 text-canary-700 dark:text-canary-400 text-xs font-extrabold">📣 Ci vogliono 30 secondi</span>
+                    <h3 class="text-xl font-black text-slate-950 dark:text-white">Segnala un'attesa</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Aiutaci a misurare i tempi reali e a migliorare i servizi per tutti.</p>
+                </div>
+
+                <form id="reportForm" onsubmit="handleReportSubmit(event)" class="space-y-4">
+                    <div>
+                        <label for="repOffice" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Ufficio e città *</label>
+                        <input type="text" id="repOffice" required placeholder="Es. Questura di Roma, Comune di Milano..."
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-canary-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label for="repPractice" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Cosa stai aspettando? *</label>
+                            <input type="text" id="repPractice" required placeholder="Es. Passaporto, Permesso casa..."
+                                class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-canary-500">
+                        </div>
+                        <div>
+                            <label for="repDays" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Da quanti giorni aspetti? *</label>
+                            <input type="number" id="repDays" min="1" required placeholder="Es. 45"
+                                class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-canary-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="repNote" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">Vuoi aggiungere un dettaglio? <span class="font-normal text-slate-400">(facoltativo)</span></label>
+                        <textarea id="repNote" rows="2" placeholder="Es. Ho già inviato tutti i documenti online..."
+                            class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-canary-500"></textarea>
+                    </div>
+
+                    <label class="flex items-center gap-2.5 cursor-pointer text-xs text-slate-600 dark:text-slate-400">
+                        <input type="checkbox" id="repReceipt" class="w-4 h-4 accent-canary-500 rounded">
+                        <span>Ho una ricevuta o numero di pratica</span>
+                    </label>
+
+                    <button type="submit"
+                        class="w-full py-3.5 rounded-2xl bg-canary-400 hover:bg-canary-500 text-slate-950 font-black text-sm border-2 border-slate-900 shadow-[0_3px_0_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all">
+                        Invia segnalazione
+                    </button>
+                </form>
+            </div>
+
+            <!-- STEP 2: CELEBRAZIONE + SOLLECITO CORTESE OPZIONALE -->
+            <div id="reportStep2" class="hidden space-y-5">
+                <div class="text-center space-y-2 pt-2">
+                    <!-- Happy Canary Mini SVG -->
+                    <div class="w-16 h-16 mx-auto">
+                        <svg class="w-full h-full" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                            <path d="M50 14 C74 14 86 32 86 56 C86 80 70 90 50 90 C30 90 14 80 14 56 C14 32 26 14 50 14 Z" fill="#FACC15" stroke="#18181B" stroke-width="6"/>
+                            <path d="M30 50 Q37 40 44 50" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                            <path d="M56 50 Q63 40 70 50" stroke="#18181B" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+                            <path d="M43 58 Q50 54 57 58 Q50 69 43 58 Z" fill="#FF8C00" stroke="#18181B" stroke-width="4"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-950 dark:text-white">Grazie! Segnalazione registrata.</h3>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <h4 class="text-sm font-extrabold text-slate-950 dark:text-white">Vuoi provare a sbloccare subito la tua pratica?</h4>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        Spesso basta un messaggio educato ma chiaro inviato via email o PEC all'ufficio. Te lo abbiamo già preparato con i tuoi dati:
+                    </p>
+                    <textarea id="politeMessageBox" rows="8"
+                        class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs text-slate-800 dark:text-slate-200 leading-relaxed focus:outline-none focus:border-canary-500"></textarea>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                        <button type="button" onclick="copyPoliteMessage()"
+                            class="flex-1 py-2.5 px-4 rounded-xl bg-canary-400 hover:bg-canary-500 text-slate-950 font-extrabold text-xs border border-slate-900 transition-colors">
+                            📋 Copia il messaggio
+                        </button>
+                        <button type="button" onclick="closeModal('reportModal')"
+                            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors">
+                            Fatto, chiudi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE 3: FIRMA IL PATTO ==================== -->
+    <div id="pactModal" onclick="handleBackdropClick(event, 'pactModal')" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 relative shadow-2xl space-y-5">
+            <button type="button" onclick="closeModal('pactModal')" aria-label="Chiudi" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+            <div class="space-y-1.5 pr-8">
+                <h3 class="text-xl font-black text-slate-950 dark:text-white">Sostieni o firma il Patto</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Aperto a cittadini, sindaci, amministratori e candidati di qualsiasi schieramento.</p>
+            </div>
+            <form onsubmit="handleSimpleForm(event, 'pactModal', 'Grazie! La tua adesione al Patto del Canarino è stata registrata (Demo).')" class="space-y-3.5">
+                <select required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white">
+                    <option value="cittadino">Sostengo come Cittadino / Imprenditore</option>
+                    <option value="amministratore">Firmo come Sindaco / Amministratore / Candidato</option>
+                </select>
+                <input type="text" required placeholder="Nome e Cognome" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white">
+                <input type="email" required placeholder="Email" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white">
+                <button type="submit" class="w-full py-3 rounded-xl bg-canary-400 hover:bg-canary-500 text-slate-950 font-black text-sm border-2 border-slate-900">
+                    Conferma adesione
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODALE 4: VOLONTARI BUROTECH OPEN ==================== -->
+    <div id="volunteerModal" onclick="handleBackdropClick(event, 'volunteerModal')" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white dark:bg-surface w-full max-w-md rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8 relative shadow-2xl space-y-5">
+            <button type="button" onclick="closeModal('volunteerModal')" aria-label="Chiudi" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+            <div class="space-y-1.5 pr-8">
+                <h3 class="text-xl font-black text-slate-950 dark:text-white">Unisciti a BuroTech Open</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Comunità aperta e gratuita: condividi idee, codice o esperienza per velocizzare gli uffici pubblici.</p>
+            </div>
+            <form onsubmit="handleSimpleForm(event, 'volunteerModal', 'Benvenuto nella comunità BuroTech Open! (Demo)')" class="space-y-3.5">
+                <input type="text" required placeholder="Nome o nickname" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white">
+                <select required class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white">
+                    <option value="">Come vuoi aiutare?</option>
+                    <option value="dev">Sviluppo software / AI / Dati aperti</option>
+                    <option value="org">Organizzazione e semplificazione processi</option>
+                    <option value="comm">Comunicazione e verifica sul territorio</option>
+                </select>
+                <input type="email" required placeholder="Email di contatto" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 dark:text-white">
+                <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-canary-400 text-white dark:text-slate-950 font-black text-sm">
+                    Partecipa come volontario
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" role="status" aria-live="polite"
+        class="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-950 px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 dark:border-slate-200 flex items-center gap-2.5 max-w-sm">
+        <span class="text-base">🐤</span>
+        <span id="toastMsg" class="text-xs font-bold leading-snug">Operazione completata!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DATASET UFFICI (4 ROSSI + 4 VERDI)
+        // ==========================================
+        const officesData = [
+            // ROSSI
+            {
+                id: 'roma-passaporti',
+                name: 'Questura di Roma — Passaporti',
+                category: 'passaporti',
+                size: 'Città Grande',
+                status: 'red',
+                score: 22,
+                realDays: 150,
+                fairDays: 15,
+                count: 1840,
+                countLabel: 'segnalazioni',
+                detailTitle: 'Cosa non funziona',
+                detailText: 'Agenda online sempre piena per mesi e troppi passaggi allo sportello.',
+                solution: 'Prenotazione intelligente e consegna a casa, come già fanno altre Questure.'
+            },
+            {
+                id: 'napoli-permessi',
+                name: 'Comune di Napoli — Permessi Casa e Negozi',
+                category: 'comune',
+                size: 'Città Grande',
+                status: 'red',
+                score: 26,
+                realDays: 180,
+                fairDays: 60,
+                count: 1290,
+                countLabel: 'segnalazioni',
+                detailTitle: 'Cosa non funziona',
+                detailText: 'Chieste ancora copie cartacee e dati che il Comune ha già nei suoi archivi.',
+                solution: 'Sportello 100% online con controllo automatico dei documenti tramite AI.'
+            },
+            {
+                id: 'milano-asl',
+                name: 'ASL Milano — Visite Invalidità e Legge 104',
+                category: 'sanita',
+                size: 'Area Metropolitana',
+                status: 'red',
+                score: 34,
+                realDays: 135,
+                fairDays: 30,
+                count: 890,
+                countLabel: 'segnalazioni',
+                detailTitle: 'Cosa non funziona',
+                detailText: 'Convocazioni inviate per posta cartacea e liste bloccate.',
+                solution: 'Avvisi immediati su App IO o SMS e gestione automatica delle urgenze.'
+            },
+            {
+                id: 'roma-inps',
+                name: 'INPS Roma Sud — Liquidazioni e Pensioni',
+                category: 'pensioni',
+                size: 'Sede Grande',
+                status: 'red',
+                score: 31,
+                realDays: 115,
+                fairDays: 30,
+                count: 1040,
+                countLabel: 'segnalazioni',
+                detailTitle: 'Cosa non funziona',
+                detailText: 'Controllo fatto a mano pratica per pratica con mesi di arretrati.',
+                solution: 'Software automatico che incrocia i contributi in pochi secondi.'
+            },
+            // VERDI
+            {
+                id: 'treviso-passaporti',
+                name: 'Questura di Treviso — Passaporti Veloci',
+                category: 'passaporti',
+                size: 'Città Media',
+                status: 'green',
+                score: 91,
+                realDays: 7,
+                fairDays: 15,
+                count: 640,
+                countLabel: 'voti positivi',
+                detailTitle: 'Cosa funziona bene',
+                detailText: 'Appuntamenti chiari online e spedizione diretta a casa con le Poste.',
+                solution: 'Modello già attivo e replicabile in tutta Italia senza costi extra.'
+            },
+            {
+                id: 'bergamo-comune',
+                name: 'Comune di Bergamo — Certificati e Residenza',
+                category: 'comune',
+                size: 'Città Media',
+                status: 'green',
+                score: 94,
+                realDays: 2,
+                fairDays: 30,
+                count: 980,
+                countLabel: 'voti positivi',
+                detailTitle: 'Cosa funziona bene',
+                detailText: 'Cambio residenza e certificati dal telefono in 5 minuti, zero file.',
+                solution: 'Servizi digitali semplici che liberano tempo agli impiegati comunali.'
+            },
+            {
+                id: 'bologna-comune',
+                name: 'Comune di Bologna — Permessi Negozi e Imprese',
+                category: 'comune',
+                size: 'Città Grande',
+                status: 'green',
+                score: 86,
+                realDays: 18,
+                fairDays: 60,
+                count: 510,
+                countLabel: 'voti positivi',
+                detailTitle: 'Cosa funziona bene',
+                detailText: 'Moduli guidati online e controllo istantaneo degli allegati.',
+                solution: 'Controllo automatico in ingresso che azzera gli errori e i rinvii.'
+            },
+            {
+                id: 'trento-asl',
+                name: 'ASL Trento — Prenotazioni e Referti Digitali',
+                category: 'sanita',
+                size: 'Provincia Autonoma',
+                status: 'green',
+                score: 89,
+                realDays: 9,
+                fairDays: 30,
+                count: 720,
+                countLabel: 'voti positivi',
+                detailTitle: 'Cosa funziona bene',
+                detailText: 'Se qualcuno disdice una visita, il sistema assegna subito il posto al cittadino in attesa.',
+                solution: 'Gestione dinamica delle liste d\'attesa con notifiche automatiche.'
+            }
+        ];
+
+        // Stato dell'app
+        let currentStatusTab = 'red';
+        let currentCategory = 'all';
+        let isAnimatingMascot = false;
+        let rippedCount = 14281;
+        let selectedDonation = 5;
+        let toastTimer = null;
+        const modalIds = ['detailModal', 'reportModal', 'pactModal', 'volunteerModal'];
+
+        // ==========================================
+        // 2. INIZIALIZZAZIONE
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderOffices();
+            updateSimulator();
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeAllModals();
+            });
+        });
+
+        // ==========================================
+        // 3. SWITCH TEMA CHIARO / SCURO
+        // ==========================================
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+
+            if (isDark) {
+                icon.innerText = '☀️';
+                label.innerText = 'Chiaro';
+                showToast('Modalità Scura attivata');
+            } else {
+                icon.innerText = '🌙';
+                label.innerText = 'Scuro';
+                showToast('Modalità Chiara attivata');
+            }
+        }
+
+        // ==========================================
+        // 4. ANIMAZIONE MASCOTTE (STRACCIA MODULO)
+        // ==========================================
+        function triggerTearAnimation() {
+            if (isAnimatingMascot) return;
+            isAnimatingMascot = true;
+
+            const stage = document.getElementById('mascotStage');
+            const paperLeft = document.getElementById('paper-left-torn');
+            const paperRight = document.getElementById('paper-right-torn');
+            const spark = document.getElementById('rip-spark');
+            const confetti = document.getElementById('confetti-group');
+
+            setMascotExpression('angry');
+            stage.classList.add('animating');
+
+            paperLeft.classList.remove('opacity-0');
+            paperRight.classList.remove('opacity-0');
+            spark.classList.remove('opacity-0');
+
+            setTimeout(() => {
+                setMascotExpression('happy');
+                confetti.classList.remove('opacity-0');
+                rippedCount += 1;
+                document.getElementById('rippedCounter').innerText = rippedCount.toLocaleString('it-IT');
+                showToast('CRAC! Un altro modulo inutile eliminato!');
+            }, 550);
+
+            setTimeout(() => {
+                stage.classList.remove('animating');
+                paperLeft.classList.add('opacity-0');
+                paperRight.classList.add('opacity-0');
+                spark.classList.add('opacity-0');
+                confetti.classList.add('opacity-0');
+                setMascotExpression('angry');
+                isAnimatingMascot = false;
+            }, 2400);
+        }
+
+        function setMascotExpression(exp) {
+            ['angry', 'happy', 'wink', 'proud'].forEach(name => {
+                const el = document.getElementById('exp-' + name);
+                if (el) el.classList.toggle('hidden', name !== exp);
+            });
+        }
+
+        // ==========================================
+        // 5. CLASSIFICA UFFICI (FILTRI & RENDER)
+        // ==========================================
+        function switchStatusTab(tab) {
+            currentStatusTab = tab;
+            const tabRed = document.getElementById('tabRed');
+            const tabGreen = document.getElementById('tabGreen');
+
+            if (tab === 'red') {
+                tabRed.className = 'flex items-center justify-center gap-3 p-4 rounded-2xl border-2 font-extrabold text-sm transition-all bg-red-50 dark:bg-red-500/15 border-red-500 text-red-700 dark:text-red-400 shadow-sm';
+                tabGreen.className = 'flex items-center justify-center gap-3 p-4 rounded-2xl border-2 font-extrabold text-sm transition-all bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-emerald-500';
+            } else {
+                tabGreen.className = 'flex items-center justify-center gap-3 p-4 rounded-2xl border-2 font-extrabold text-sm transition-all bg-emerald-50 dark:bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-400 shadow-sm';
+                tabRed.className = 'flex items-center justify-center gap-3 p-4 rounded-2xl border-2 font-extrabold text-sm transition-all bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-red-500';
+            }
+            renderOffices();
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('#categoryButtons .cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn shrink-0 px-4 py-2 rounded-xl text-xs font-extrabold border-2 border-slate-900 dark:border-canary-400 bg-slate-900 dark:bg-canary-400 text-white dark:text-slate-950 transition-all';
+                } else {
+                    btn.className = 'cat-btn shrink-0 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-slate-400 transition-all';
+                }
+            });
+            renderOffices();
+        }
+
+        function resetFilters() {
+            currentCategory = 'all';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'slowest';
+            setCategory('all');
+        }
+
+        function renderOffices() {
+            const grid = document.getElementById('officesGrid');
+            const empty = document.getElementById('emptyOffices');
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const sort = document.getElementById('sortSelect').value;
+
+            let list = officesData.filter(o => {
+                if (o.status !== currentStatusTab) return false;
+                if (currentCategory !== 'all' && o.category !== currentCategory) return false;
+                if (query) {
+                    const hay = `${o.name} ${o.size} ${o.detailText} ${o.solution}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            list.sort((a, b) => {
+                if (sort === 'slowest') return b.realDays - a.realDays;
+                if (sort === 'highest') return b.score - a.score;
+                if (sort === 'reports') return b.count - a.count;
+                return 0;
+            });
+
+            grid.innerHTML = '';
+
+            if (list.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            list.forEach(o => {
+                const isRed = o.status === 'red';
+                const card = document.createElement('article');
+                card.className = 'adaptive-panel rounded-3xl p-6 flex flex-col justify-between space-y-5 hover:border-canary-500 dark:hover:border-canary-400/50 transition-all';
+
+                card.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold ${isRed ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'}">
+                                <span>${isRed ? '🔴 Canarino Rosso' : '🟢 Canarino Verde'}</span>
+                            </span>
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${o.size}</span>
+                        </div>
+
+                        <h3 class="text-lg font-black text-slate-950 dark:text-white leading-snug">${o.name}</h3>
+
+                        <!-- Voto Efficienza -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold">
+                                <span class="text-slate-500 dark:text-slate-400">Voto Efficienza</span>
+                                <span class="${isRed ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'} font-black">${o.score} / 100</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full rounded-full ${isRed ? 'bg-red-500' : 'bg-emerald-500'}" style="width: ${o.score}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Confronto Attesa Reale vs Tempo Giusto -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Attesa reale</p>
+                                <p class="text-lg font-black mt-0.5 ${isRed ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}">${o.realDays} giorni</p>
+                            </div>
+                            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+                                <p class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Tempo giusto</p>
+                                <p class="text-lg font-black text-slate-800 dark:text-slate-200 mt-0.5">${o.fairDays} giorni</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${o.count.toLocaleString('it-IT')} ${o.countLabel}</span>
+                        <button type="button" onclick="openOfficeDetail('${o.id}')"
+                            class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-extrabold transition-colors">
+                            Dettagli e soluzione →
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openOfficeDetail(id) {
+            const o = officesData.find(x => x.id === id);
+            if (!o) return;
+            const isRed = o.status === 'red';
+            const box = document.getElementById('detailModalContent');
+
+            box.innerHTML = `
+                <div class="space-y-5">
+                    <div class="space-y-2 pr-8 border-b border-slate-200 dark:border-slate-800 pb-4">
+                        <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold ${isRed ? 'bg-red-100 dark:bg-red-500/20 text-red-700 dark:text-red-400' : 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'}">
+                            ${isRed ? '🔴 Canarino Rosso' : '🟢 Canarino Verde'} · Voto ${o.score}/100
+                        </span>
+                        <h3 class="text-xl font-black text-slate-950 dark:text-white leading-tight">${o.name}</h3>
+                        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">${o.size} · Attesa reale: ${o.realDays} gg (Tempo giusto: ${o.fairDays} gg)</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl ${isRed ? 'bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20' : 'bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20'}">
+                        <p class="text-xs font-extrabold uppercase tracking-wider ${isRed ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}">${o.detailTitle}</p>
+                        <p class="text-sm text-slate-800 dark:text-slate-200 mt-1 leading-relaxed">${o.detailText}</p>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-canary-50 dark:bg-canary-400/10 border border-canary-300 dark:border-canary-400/25">
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800 dark:text-canary-400">💡 La soluzione digitale concreta</p>
+                        <p class="text-sm text-slate-800 dark:text-slate-200 mt-1 leading-relaxed">${o.solution}</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-slate-600 dark:text-slate-400">Vuoi vedere i conti pubblici?</span>
+                        <a href="https://www.dovevannoinostrisoldi.it/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-slate-900 dark:text-canary-400 underline underline-offset-4">
+                            Consulta su DoveVannoINostriSoldi ↗
+                        </a>
+                    </div>
+
+                    <button type="button" onclick="openReportModal('${o.name.replace(/'/g, "\\'")}')"
+                        class="w-full py-3.5 rounded-2xl bg-canary-400 hover:bg-canary-500 text-slate-950 font-black text-sm border-2 border-slate-900 shadow-[0_3px_0_0_#0f172a] active:translate-y-0.5 active:shadow-none transition-all">
+                        📣 Segnala un'attesa per questo ufficio
+                    </button>
+                </div>
+            `;
+            openModal('detailModal');
+        }
+
+        // ==========================================
+        // 6. SIMULATORE PATTO 90/10
+        // ==========================================
+        function updateSimulator() {
+            const roles = parseInt(document.getElementById('rolesSlider').value, 10);
+            const costPerRole = 45000;
+            const totalBn = (roles * costPerRole) / 1e9;
+            const taxBn = totalBn * 0.90;
+            const bonusBn = totalBn * 0.10;
+
+            document.getElementById('rolesValueLbl').innerText = roles.toLocaleString('it-IT');
+            document.getElementById('simTotal').innerText = `€${totalBn.toFixed(1).replace('.', ',')} Mld/anno`;
+            document.getElementById('simTax').innerText = `€${taxBn.toFixed(1).replace('.', ',')} Mld/anno`;
+            document.getElementById('simBonus').innerText = `€${bonusBn.toFixed(1).replace('.', ',')} Mld/anno`;
+        }
+
+        // ==========================================
+        // 7. FLUSSO SEGNALA UN'ATTESA (2 STEP)
+        // ==========================================
+        function openReportModal(prefillOffice = '') {
+            closeModal('detailModal');
+            document.getElementById('reportStep1').classList.remove('hidden');
+            document.getElementById('reportStep2').classList.add('hidden');
+            document.getElementById('reportForm').reset();
+            if (prefillOffice) {
+                document.getElementById('repOffice').value = prefillOffice;
+            }
+            openModal('reportModal');
+        }
+
+        function handleReportSubmit(e) {
+            e.preventDefault();
+            const office = document.getElementById('repOffice').value.trim();
+            const practice = document.getElementById('repPractice').value.trim();
+            const days = document.getElementById('repDays').value.trim();
+            const note = document.getElementById('repNote').value.trim();
+
+            const politeText = `Oggetto: Gentile richiesta di aggiornamento pratica — ${practice}
+
+Gentile ${office},
+
+vi scrivo per chiedere cortesemente un aggiornamento sullo stato della mia richiesta relativa a "${practice}", presentata ${days} giorni fa.${note ? `\n\nDettaglio utile: ${note}` : ''}
+
+Vi sarei molto grato se poteste indicarmi una data prevista per la conclusione o eventuali passaggi necessari per completare la pratica.
+
+Grazie mille per la collaborazione e cordiali saluti,
+[Il tuo Nome e Cognome]
+[Numero di pratica / Codice Fiscale]`;
+
+            document.getElementById('politeMessageBox').value = politeText;
+            document.getElementById('reportStep1').classList.add('hidden');
+            document.getElementById('reportStep2').classList.remove('hidden');
+            showToast('Segnalazione inviata! Grazie per il tuo contributo.');
+        }
+
+        function copyPoliteMessage() {
+            const box = document.getElementById('politeMessageBox');
+            box.select();
+            box.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Messaggio copiato! Ora puoi incollarlo nella tua email o PEC.');
+            } catch (err) {
+                showToast('Seleziona e copia il testo manualmente.');
+            }
+        }
+
+        // ==========================================
+        // 8. DONAZIONI STILE WIKIPEDIA & MODALI
+        // ==========================================
+        function selectDonation(amount, btn) {
+            selectedDonation = amount;
+            document.querySelectorAll('.don-btn').forEach(b => {
+                b.className = 'don-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200';
+            });
+            btn.className = 'don-btn px-3 py-1.5 rounded-lg text-xs font-extrabold border-2 border-slate-900 dark:border-canary-400 bg-canary-400 text-slate-950';
+
+            const customInput = document.getElementById('customDonInput');
+            if (amount === 'custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+            }
+        }
+
+        function submitDonation() {
+            let val = selectedDonation;
+            if (selectedDonation === 'custom') {
+                val = parseFloat(document.getElementById('customDonInput').value);
+                if (!val || val <= 0) {
+                    showToast('Inserisci un importo valido.');
+                    return;
+                }
+            }
+            showToast(`Grazie di cuore per il contributo di €${val} ai server! (Demo)`);
+        }
+
+        function handleSimpleForm(e, modalId, msg) {
+            e.preventDefault();
+            e.target.reset();
+            closeModal(modalId);
+            showToast(msg);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            const anyOpen = modalIds.some(m => !document.getElementById(m).classList.contains('hidden'));
+            if (!anyOpen) document.body.classList.remove('overflow-hidden');
+        }
+
+        function closeAllModals() {
+            modalIds.forEach(m => {
+                const el = document.getElementById(m);
+                if (el) el.classList.add('hidden');
+            });
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        function handleBackdropClick(e, id) {
+            if (e.target === e.currentTarget) closeModal(id);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
