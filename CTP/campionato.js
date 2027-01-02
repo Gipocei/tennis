@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const pdfRow = document.createElement('div');
     pdfRow.className = 'pdf-row';
     pdfRow.innerHTML = `<button class="btn-pdf" onclick="exportPdf()">⬇ Esporta PDF (Tabella + Classifica)</button>
-        <span style="font-size:12px;color:var(--text-muted)">Stampa A4 verticale ottimizzata</span>`;
+        <span style="font-size:12px;color:var(--text-muted)">Stampa A4 orizzontale (2 pagine: Tabella + Classifica)</span>`;
     standingsPanel.querySelector('.info-box').insertAdjacentElement('afterend', pdfRow);
 
     loadAllDataFromGoogleSheets();
@@ -236,33 +236,50 @@ function renderAppSkeleton(container) {
         </div>
 
         <div id="print-pdf-panel" style="display:none">
-            <div class="pdf-page">
-                <div class="pdf-title" id="pdf-title">Campionato C.T.P.</div>
-                <div class="pdf-subtitle" id="pdf-subtitle">Tabella Risultati e Classifica Generale</div>
-                <div class="pdf-section-title">Tabella Risultati</div>
+            <!-- PAGINA 1: TABELLA RISULTATI -->
+            <div class="pdf-page pdf-page-matrix">
+                <div class="pdf-header">
+                    <div class="pdf-header-left">
+                        <div class="pdf-title" id="pdf-title-1">Campionato C.T.P.</div>
+                        <div class="pdf-section-badge">Tabella Risultati</div>
+                    </div>
+                    <div class="pdf-meta">Pag. 1 / 2</div>
+                </div>
                 <table class="pdf-matrix" id="pdf-matrix-table"></table>
-                <div class="pdf-section-title" style="margin-top:4mm">Classifica Generale</div>
+                <div class="pdf-footer">
+                    <div class="pdf-legend">
+                        <div class="pdf-legend-item">
+                            <span class="pdf-legend-swatch pdf-sw-dup">*</span> Partita inserita più volte (vale l'ultimo risultato)
+                        </div>
+                        <div class="pdf-legend-item">
+                            <span class="pdf-legend-swatch pdf-sw-diag">×</span> Stesso giocatore
+                        </div>
+                    </div>
+                    <span class="pdf-print-stamp">Stampato il <span id="pdf-date-1"></span></span>
+                </div>
+            </div>
+
+            <!-- PAGINA 2: CLASSIFICA GENERALE -->
+            <div class="pdf-page pdf-page-standings">
+                <div class="pdf-header">
+                    <div class="pdf-header-left">
+                        <div class="pdf-title" id="pdf-title-2">Campionato C.T.P.</div>
+                        <div class="pdf-section-badge">Classifica Generale</div>
+                    </div>
+                    <div class="pdf-meta">Pag. 2 / 2</div>
+                </div>
                 <table class="pdf-standings" id="pdf-standings-table">
                     <thead></thead>
                     <tbody id="pdf-standings-body"></tbody>
                 </table>
-                <div class="pdf-legend">
-                    <div class="pdf-legend-item">
-                        <div class="pdf-legend-dot" style="background:rgba(76,175,80,0.18);border:0.5pt solid #4caf50"></div> Top 3
+                <div class="pdf-footer">
+                    <div class="pdf-legend">
+                        <div class="pdf-legend-item"><span class="pdf-legend-swatch pdf-sw-green">▲</span> Top 3</div>
+                        <div class="pdf-legend-item"><span class="pdf-legend-swatch pdf-sw-orange">△</span> 4°–5°</div>
+                        <div class="pdf-legend-item"><span class="pdf-legend-swatch pdf-sw-yellow">▽</span> Quintultimo–Sestultimo</div>
+                        <div class="pdf-legend-item"><span class="pdf-legend-swatch pdf-sw-red">▼</span> Ultimi 4</div>
                     </div>
-                    <div class="pdf-legend-item">
-                        <div class="pdf-legend-dot" style="background:rgba(255,152,0,0.18);border:0.5pt solid #ff9800"></div> 4°-5°
-                    </div>
-                    <div class="pdf-legend-item">
-                        <div class="pdf-legend-dot" style="background:rgba(255,193,7,0.18);border:0.5pt solid #ffc107"></div> Quintultimo-Sestultimo
-                    </div>
-                    <div class="pdf-legend-item">
-                        <div class="pdf-legend-dot" style="background:rgba(244,67,54,0.18);border:0.5pt solid #f44336"></div> Ultimi 4
-                    </div>
-                    <div class="pdf-legend-item">
-                        <div class="pdf-legend-dot" style="background:rgba(255,152,0,0.35);border:0.5pt solid rgba(255,152,0,0.7)"></div> Partita ripetuta
-                    </div>
-                    <span style="margin-left:auto;color:#888">Stampato il <span id="pdf-date"></span></span>
+                    <span class="pdf-print-stamp">Stampato il <span id="pdf-date-2"></span></span>
                 </div>
             </div>
         </div>
@@ -989,90 +1006,168 @@ function updatePlayerStats(playerName) {
 // EXPORT PDF
 // ──────────────────────────────────────────────────
 function buildPdfContent() {
-    const { st } = calculateStandings(); 
-    const sorted = sortStandings(st); 
+    const { st } = calculateStandings();
+    const sorted = sortStandings(st);
     const activeList = sorted.filter(s => !s.isRetired);
     const totalActive = activeList.length;
     const showDetail = CONFIG.SHOW_RETIRED_POINTS;
 
-    const now = new Date();
-    document.getElementById('pdf-date').textContent = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()}`;
-    document.getElementById('pdf-title').textContent = CONFIG.TOURNAMENT_NAME;
+    const panel = document.getElementById('print-pdf-panel');
+    panel.classList.remove('pdf-players-sm', 'pdf-players-md', 'pdf-players-lg', 'pdf-players-xl');
+    if (players.length <= 12) panel.classList.add('pdf-players-sm');
+    else if (players.length <= 16) panel.classList.add('pdf-players-md');
+    else if (players.length <= 20) panel.classList.add('pdf-players-lg');
+    else panel.classList.add('pdf-players-xl');
 
-    const mt = document.getElementById('pdf-matrix-table'); mt.innerHTML = '';
-    const thead = document.createElement('thead'); const hr = document.createElement('tr');
-    const corner = document.createElement('th'); corner.className='pdf-row-h'; hr.appendChild(corner);
-    players.forEach(p => { const th=document.createElement('th'); th.className='pdf-col-h'; th.textContent=isPlayerRetired(p)?`${p} (RIT)`:p; hr.appendChild(th); });
-    thead.appendChild(hr); mt.appendChild(thead);
+    const now = new Date();
+    const dateStr = `${now.getDate().toString().padStart(2,'0')}/${(now.getMonth()+1).toString().padStart(2,'0')}/${now.getFullYear()} ore ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+    document.getElementById('pdf-date-1').textContent = dateStr;
+    document.getElementById('pdf-date-2').textContent = dateStr;
+    document.getElementById('pdf-title-1').textContent = CONFIG.TOURNAMENT_NAME;
+    document.getElementById('pdf-title-2').textContent = CONFIG.TOURNAMENT_NAME;
+
+    // ── Pagina 1: Matrice risultati ──
+    const mt = document.getElementById('pdf-matrix-table');
+    mt.innerHTML = '';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    const corner = document.createElement('th');
+    corner.className = 'pdf-corner';
+    corner.textContent = 'GIOCATORI';
+    hr.appendChild(corner);
+
+    players.forEach(p => {
+        const th = document.createElement('th');
+        th.className = 'pdf-col-h';
+        const label = document.createElement('span');
+        label.className = 'pdf-col-label';
+        label.textContent = isPlayerRetired(p) ? `${p} (RIT)` : p;
+        th.appendChild(label);
+        hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    mt.appendChild(thead);
+
     const tbody = document.createElement('tbody');
     players.forEach(p1 => {
-        const row=document.createElement('tr');
-        const rh=document.createElement('th'); rh.className='pdf-row-h'; rh.textContent=isPlayerRetired(p1)?`${p1} (RIT)`:p1; row.appendChild(rh);
-        players.forEach(p2 => {
-            const cell=document.createElement('td');
-            if (p1===p2) { cell.className='pdf-diag'; cell.textContent='×'; }
-            else { const r=resultsMatrix[p1][p2]; if(r){cell.className=r.duplicate?'pdf-dup pdf-score':'pdf-score';cell.textContent=`${r.score1}-${r.score2}`;}else{cell.className='pdf-empty';} }
-            row.appendChild(cell);
-        }); tbody.appendChild(row);
-    }); mt.appendChild(tbody);
+        const row = document.createElement('tr');
+        const rh = document.createElement('th');
+        rh.className = 'pdf-row-h';
+        rh.textContent = isPlayerRetired(p1) ? `${p1} (RIT)` : p1;
+        row.appendChild(rh);
 
+        players.forEach(p2 => {
+            const cell = document.createElement('td');
+            if (p1 === p2) {
+                cell.className = 'pdf-diag';
+                cell.textContent = '×';
+            } else {
+                const r = resultsMatrix[p1][p2];
+                if (r) {
+                    cell.className = r.duplicate ? 'pdf-dup pdf-score' : 'pdf-score';
+                    cell.textContent = `${r.score1}-${r.score2}`;
+                } else {
+                    cell.className = 'pdf-empty';
+                }
+            }
+            row.appendChild(cell);
+        });
+        tbody.appendChild(row);
+    });
+    mt.appendChild(tbody);
+
+    // ── Pagina 2: Classifica generale ──
     const pdfTable = document.getElementById('pdf-standings-table');
     const sthead = pdfTable.querySelector('thead');
     sthead.innerHTML = `
         <tr>
-            <th style="width:22pt">Pos</th>
-            <th style="text-align:left;padding-left:4pt">Giocatore</th>
-            ${showDetail ? `<th>Pt Reg</th><th>Pt Rit</th><th>Pt Tot</th>` : `<th>Pt</th>`}
+            <th>Pos</th>
+            <th style="text-align:left;padding-left:7pt">Giocatore</th>
+            ${showDetail
+                ? `<th>Pt Reg</th><th>Pt Rit</th><th class="pdf-pts-col">Pt Tot</th>`
+                : `<th class="pdf-pts-col">Pt</th>`}
             <th>PG</th><th>V</th><th>P</th><th>N</th><th>GV</th><th>GP</th><th>Diff</th>
         </tr>
     `;
 
-    const sbody = document.getElementById('pdf-standings-body'); sbody.innerHTML='';
-    let maxGW=0, minGW=Infinity, maxGL=0, minGL=Infinity;
-    activeList.forEach(s=>{if(s.gamesWon>maxGW)maxGW=s.gamesWon;if(s.gamesWon>0&&s.gamesWon<minGW)minGW=s.gamesWon;if(s.gamesLost>maxGL)maxGL=s.gamesLost;if(s.gamesLost>0&&s.gamesLost<minGL)minGL=s.gamesLost;});
-    const medals=['🥇','🥈','🥉'];
+    const sbody = document.getElementById('pdf-standings-body');
+    sbody.innerHTML = '';
 
-    sorted.forEach((s,idx) => {
-        const row=document.createElement('tr');
+    let maxGW = 0, maxGL = 0;
+    activeList.forEach(s => {
+        if (s.gamesWon > maxGW) maxGW = s.gamesWon;
+        if (s.gamesLost > maxGL) maxGL = s.gamesLost;
+    });
+
+    const zoneSymbols = {
+        'pdf-pos-green':  '▲',
+        'pdf-pos-orange': '△',
+        'pdf-pos-yellow': '▽',
+        'pdf-pos-red':    '▼'
+    };
+
+    sorted.forEach((s, idx) => {
+        const row = document.createElement('tr');
+        let pdfPC = '';
         if (!s.isRetired) {
-            const pdfPC=screenToPdfPosClass(getPosClass(idx,totalActive)); 
-            if(pdfPC) row.className=pdfPC;
+            pdfPC = screenToPdfPosClass(getPosClass(idx, totalActive));
+            if (pdfPC) row.className = pdfPC;
+        } else {
+            row.className = 'pdf-retired';
         }
 
-        const pc=document.createElement('td'); 
-        pc.style.cssText='text-align:center;font-weight:700'; 
-        pc.textContent=!s.isRetired ? (idx<3?medals[idx]:`${idx+1}°`) : '-'; 
+        const pc = document.createElement('td');
+        pc.className = 'pdf-pos-cell';
+        if (!s.isRetired) {
+            pc.appendChild(document.createTextNode(`${idx + 1}°`));
+            const sym = zoneSymbols[pdfPC] || '';
+            if (sym) {
+                const span = document.createElement('span');
+                span.className = 'pdf-zone-sym';
+                span.textContent = sym;
+                pc.appendChild(span);
+            }
+        } else {
+            pc.textContent = '—';
+        }
         row.appendChild(pc);
 
-        const nc=document.createElement('td'); 
-        nc.className='pdf-pname'; 
-        nc.textContent=s.player + (s.isRetired ? ' (RIT)' : ''); 
+        const nc = document.createElement('td');
+        nc.className = 'pdf-pname';
+        nc.appendChild(document.createTextNode(s.player));
+        if (s.isRetired) {
+            const tag = document.createElement('span');
+            tag.className = 'pdf-rit-tag';
+            tag.textContent = 'RIT';
+            nc.appendChild(tag);
+        }
         row.appendChild(nc);
 
         if (showDetail) {
-            const ptRegc=document.createElement('td'); ptRegc.textContent=fmtPts(s.pointsReg); row.appendChild(ptRegc);
-            const ptRitc=document.createElement('td'); ptRitc.textContent=fmtPts(s.pointsRitCapped); row.appendChild(ptRitc);
-            const ptc=document.createElement('td'); ptc.className='pdf-pts'; ptc.textContent=fmtPts(s.pointsTotal); row.appendChild(ptc);
+            const ptRegc = document.createElement('td'); ptRegc.textContent = fmtPts(s.pointsReg); row.appendChild(ptRegc);
+            const ptRitc = document.createElement('td'); ptRitc.textContent = fmtPts(s.pointsRitCapped); row.appendChild(ptRitc);
+            const ptc = document.createElement('td'); ptc.className = 'pdf-pts'; ptc.textContent = fmtPts(s.pointsTotal); row.appendChild(ptc);
         } else {
-            const ptc=document.createElement('td'); ptc.className='pdf-pts'; ptc.textContent=fmtPts(s.pointsTotal); row.appendChild(ptc);
+            const ptc = document.createElement('td'); ptc.className = 'pdf-pts'; ptc.textContent = fmtPts(s.pointsTotal); row.appendChild(ptc);
         }
 
-        [s.matchesPlayed,s.matchesWon,s.matchesLost,s.matchesDrawn,s.gamesWon,s.gamesLost].forEach((val,i)=>{
-            const td=document.createElement('td'); td.textContent=val;
-            if(!s.isRetired) {
-                if(i===4&&s.gamesWon===maxGW&&s.gamesWon>0)td.style.color='#1b7a30';
-                if(i===5&&s.gamesLost===maxGL&&s.gamesLost>0)td.style.color='#c62828';
+        [s.matchesPlayed, s.matchesWon, s.matchesLost, s.matchesDrawn, s.gamesWon, s.gamesLost].forEach((val, i) => {
+            const td = document.createElement('td');
+            td.textContent = val;
+            if (!s.isRetired) {
+                if (i === 4 && s.gamesWon === maxGW && s.gamesWon > 0) td.className = 'pdf-max-gw';
+                if (i === 5 && s.gamesLost === maxGL && s.gamesLost > 0) td.className = 'pdf-max-gl';
             }
             row.appendChild(td);
         });
 
-        const diff=s.gamesWon-s.gamesLost;
-        const dc=document.createElement('td'); 
-        if(!s.isRetired) {
-            dc.className=diff>0?'pdf-diff-pos':diff<0?'pdf-diff-neg':'';
-            dc.textContent=diff>0?`+${diff}`:diff; 
+        const diff = s.gamesWon - s.gamesLost;
+        const dc = document.createElement('td');
+        if (!s.isRetired) {
+            dc.className = diff > 0 ? 'pdf-diff-pos' : (diff < 0 ? 'pdf-diff-neg' : '');
+            dc.textContent = diff > 0 ? `+${diff}` : diff;
         } else {
-            dc.textContent='0';
+            dc.textContent = '0';
         }
         row.appendChild(dc);
 
@@ -1082,10 +1177,10 @@ function buildPdfContent() {
 
 function exportPdf() {
     buildPdfContent();
-    document.getElementById('print-pdf-panel').style.display='block';
-    setTimeout(()=>{
+    document.getElementById('print-pdf-panel').style.display = 'block';
+    setTimeout(() => {
         window.print();
-        setTimeout(()=>{ document.getElementById('print-pdf-panel').style.display='none'; }, 500);
+        setTimeout(() => { document.getElementById('print-pdf-panel').style.display = 'none'; }, 500);
     }, 150);
 }
 

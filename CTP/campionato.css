@@ -728,68 +728,381 @@ select#player-select option { background: var(--surface); color: var(--text); }
 }
 
 @media print {
+    @page {
+        size: A4 landscape;
+        margin: 8mm;
+    }
+
     * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    body { background: #fff !important; margin: 0; padding: 0; }
+    body { background: #fff !important; color: #000 !important; margin: 0; padding: 0; }
     .wrap { padding: 0; max-width: 100%; }
     .site-header, .error-banner, .instructions-bar, .tab-nav,
     #loading, .toast-message, .panel:not(#print-pdf-panel) { display: none !important; }
     #print-pdf-panel { display: block !important; }
 
+    /* ── Struttura 2 pagine A4 orizzontali ── */
     .pdf-page {
-        width: 210mm; min-height: 297mm;
-        padding: 11mm 13mm; margin: 0 auto;
-        font-family: 'Barlow', sans-serif; font-size: 10pt; color: #111; background: #fff;
+        width: 100%;
+        box-sizing: border-box;
+        font-family: 'Barlow', Arial, sans-serif;
+        color: #000;
+        background: #fff;
+        page-break-after: always;
+        break-after: page;
+    }
+    .pdf-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+    }
+
+    /* ── Intestazione compatta (su entrambe le pagine) ── */
+    .pdf-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10mm;
+        border-bottom: 2pt solid #0f4d70;
+        padding-bottom: 2mm;
+        margin-bottom: 3mm;
+    }
+    .pdf-header-left {
+        display: flex;
+        align-items: baseline;
+        gap: 6mm;
+        min-width: 0;
     }
     .pdf-title {
-        font-family: 'Barlow Condensed', sans-serif;
-        font-size: 21pt; font-weight: 800; color: #0f4d70; letter-spacing: 1px; margin-bottom: 2mm;
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 21pt;
+        font-weight: 800;
+        color: #0f4d70;
+        letter-spacing: 0.6px;
+        line-height: 1;
+        white-space: nowrap;
     }
-    .pdf-subtitle {
-        font-size: 9pt; color: #555; margin-bottom: 5mm;
-        border-bottom: 1.5pt solid #298FC2; padding-bottom: 3mm;
+    .pdf-section-badge {
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 13pt;
+        font-weight: 700;
+        color: #000;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 1pt 6pt;
+        border: 1.2pt solid #0f4d70;
+        border-radius: 3pt;
+        background: #eef4f8 !important;
+        white-space: nowrap;
     }
-    .pdf-section-title {
-        font-family: 'Barlow Condensed', sans-serif;
-        font-size: 12pt; font-weight: 700; color: #1a6a96; letter-spacing: 0.5px; margin: 4mm 0 2mm;
+    .pdf-meta {
+        font-size: 9.5pt;
+        font-weight: 600;
+        color: #222;
+        white-space: nowrap;
     }
+
+    /* ══════════════════════════════════════════════
+       PAGINA 1: MATRICE RISULTATI (risparmio toner)
+    ══════════════════════════════════════════════ */
     .pdf-matrix {
-        width: 100%; border-collapse: collapse; font-size: 7pt; margin-bottom: 4mm;
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border: 1.5pt solid #111;
     }
-    .pdf-matrix th, .pdf-matrix td { border: 0.5pt solid #bbb; text-align: center; padding: 1pt; }
-    .pdf-matrix thead th { background: #1a6a96 !important; color: #fff !important; font-weight: 700; }
-    .pdf-matrix td.pdf-diag  { background: #e8e8e8 !important; color: #aaa; }
-    .pdf-matrix td.pdf-empty { background: #fafafa !important; }
-    .pdf-matrix td.pdf-dup   { background: rgba(255,152,0,0.3) !important; font-weight: 700; }
-    .pdf-matrix td.pdf-score { font-weight: 700; }
-    .pdf-matrix th.pdf-row-h {
-        background: #1a6a96 !important; color: #fff !important;
-        text-align: left !important; font-size: 6.5pt; white-space: nowrap; padding: 1pt 3pt;
+    .pdf-matrix th,
+    .pdf-matrix td {
+        border: 0.6pt solid #555;
+        text-align: center;
+        padding: 0;
+        vertical-align: middle;
+        color: #000;
+    }
+    .pdf-matrix thead th {
+        background: #eef4f8 !important;
+        color: #000 !important;
+        border-bottom: 1.5pt solid #111;
+    }
+    .pdf-matrix th.pdf-corner {
+        width: 34mm;
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 9pt;
+        font-weight: 700;
+        color: #333 !important;
+        border-right: 1.5pt solid #111;
+        vertical-align: bottom;
+        padding-bottom: 2.5pt;
     }
     .pdf-matrix th.pdf-col-h {
-        writing-mode: vertical-rl; transform: rotate(180deg);
-        font-size: 6.5pt; height: 50pt; white-space: nowrap; vertical-align: bottom;
+        height: 28mm;
+        padding: 2pt 0;
+        vertical-align: bottom;
+        text-align: center;
     }
-    .pdf-standings { width: 100%; border-collapse: collapse; font-size: 9pt; }
+    .pdf-matrix th.pdf-col-h .pdf-col-label {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        display: inline-block;
+        white-space: nowrap;
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 10.5pt;
+        font-weight: 700;
+        line-height: 1;
+        color: #000;
+        max-height: 26mm;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .pdf-matrix th.pdf-row-h {
+        width: 34mm;
+        background: #eef4f8 !important;
+        color: #000 !important;
+        text-align: left !important;
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 10.5pt;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 0 3.5pt;
+        border-right: 1.5pt solid #111;
+    }
+    .pdf-matrix tbody tr { height: 6.8mm; }
+    .pdf-matrix tbody tr:nth-child(even) td.pdf-empty,
+    .pdf-matrix tbody tr:nth-child(even) td.pdf-score {
+        background: #f5f7f9 !important;
+    }
+
+    /* Guide visive ogni 5 righe e 5 colonne per lettura da 1 metro */
+    .pdf-matrix tbody tr:nth-child(5n) th,
+    .pdf-matrix tbody tr:nth-child(5n) td {
+        border-bottom: 1.3pt solid #222;
+    }
+    .pdf-matrix tr > *:nth-child(5n+1):not(:first-child) {
+        border-right: 1.3pt solid #222;
+    }
+
+    .pdf-matrix td.pdf-score {
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 10.5pt;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.2px;
+        white-space: nowrap;
+        color: #000;
+    }
+    .pdf-matrix td.pdf-empty { background: #fff !important; }
+    .pdf-matrix td.pdf-diag {
+        background: #e2e6ea !important;
+        color: #444;
+        font-size: 10pt;
+        font-weight: 700;
+    }
+    .pdf-matrix td.pdf-dup {
+        position: relative;
+        background: #fef3c7 !important;
+        box-shadow: inset 0 0 0 1.2pt #92400e;
+        font-weight: 800;
+    }
+    .pdf-matrix td.pdf-dup::after {
+        content: "*";
+        position: absolute;
+        top: 0.5pt;
+        right: 1.2pt;
+        font-family: 'Barlow', Arial, sans-serif;
+        font-size: 7.5pt;
+        font-weight: 800;
+        line-height: 1;
+        color: #92400e;
+    }
+
+    /* ══════════════════════════════════════════════
+       PAGINA 2: CLASSIFICA GENERALE
+    ══════════════════════════════════════════════ */
+    .pdf-standings {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1.5pt solid #111;
+    }
     .pdf-standings thead th {
-        background: #1a6a96 !important; color: #fff !important;
-        padding: 3pt 4pt; font-size: 7.5pt; font-weight: 700; text-align: center;
+        background: #eef4f8 !important;
+        color: #000 !important;
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 11.5pt;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        padding: 2.2mm 4pt;
+        text-align: center;
+        border: 0.6pt solid #555;
+        border-bottom: 1.8pt solid #0f4d70;
     }
-    .pdf-standings tbody td { padding: 3pt 4pt; border-bottom: 0.5pt solid #ddd; text-align: center; }
-    .pdf-standings .pdf-pname { text-align: left !important; padding-left: 5pt !important; font-weight: 600; }
-    .pdf-standings .pdf-pts   { font-weight: 800; font-size: 10pt; }
+    .pdf-standings tbody tr { height: 7.4mm; }
+    .pdf-standings tbody td {
+        padding: 0 5pt;
+        border-bottom: 0.7pt solid #666;
+        border-right: 0.5pt solid #aaa;
+        text-align: center;
+        font-size: 11pt;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: #000;
+    }
+    .pdf-standings tbody td:last-child { border-right: none; }
 
-    .pdf-pos-green  { background: rgba(76,175,80,0.18) !important; }
-    .pdf-pos-orange { background: rgba(255,152,0,0.18) !important; }
-    .pdf-pos-yellow { background: rgba(255,193,7,0.18) !important; }
-    .pdf-pos-red    { background: rgba(244,67,54,0.18) !important; }
+    .pdf-standings td.pdf-pos-cell {
+        width: 20mm;
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 12pt;
+        font-weight: 800;
+        white-space: nowrap;
+        padding-left: 4pt;
+        padding-right: 4pt;
+        border-left: 5pt solid transparent;
+    }
+    .pdf-zone-sym {
+        display: inline-block;
+        margin-left: 3pt;
+        font-size: 9pt;
+        vertical-align: middle;
+    }
+    .pdf-standings td.pdf-pname {
+        text-align: left !important;
+        padding-left: 7pt !important;
+        font-size: 12pt;
+        font-weight: 700;
+        color: #000;
+    }
+    .pdf-standings th.pdf-pts-col,
+    .pdf-standings td.pdf-pts {
+        border-left: 1.3pt solid #222;
+        border-right: 1.3pt solid #222;
+    }
+    .pdf-standings td.pdf-pts {
+        font-family: 'Barlow Condensed', Arial, sans-serif;
+        font-size: 14pt;
+        font-weight: 800;
+        color: #000;
+        background: rgba(15, 77, 112, 0.06) !important;
+    }
 
-    .pdf-diff-pos { color: #1b7a30; font-weight: 700; }
-    .pdf-diff-neg { color: #c62828; font-weight: 700; }
+    /* Fasce classifica: colore pastello + bordo distinto + simbolo per B/N */
+    .pdf-pos-green  { background: #eaf7ee !important; }
+    .pdf-pos-green  td.pdf-pos-cell { border-left: 5pt solid #15803d !important; }
+    .pdf-pos-green  .pdf-zone-sym   { color: #15803d; }
 
+    .pdf-pos-orange { background: #fff3e6 !important; }
+    .pdf-pos-orange td.pdf-pos-cell { border-left: 5pt dashed #c2410c !important; }
+    .pdf-pos-orange .pdf-zone-sym   { color: #c2410c; }
+
+    .pdf-pos-yellow { background: #fefce8 !important; }
+    .pdf-pos-yellow td.pdf-pos-cell { border-left: 5pt dotted #a16207 !important; }
+    .pdf-pos-yellow .pdf-zone-sym   { color: #a16207; }
+
+    .pdf-pos-red    { background: #fef2f2 !important; }
+    .pdf-pos-red    td.pdf-pos-cell { border-left: 5pt double #b91c1c !important; }
+    .pdf-pos-red    .pdf-zone-sym   { color: #b91c1c; }
+
+    .pdf-retired td {
+        color: #555 !important;
+        font-style: italic;
+        background: #fafafa !important;
+    }
+    .pdf-rit-tag {
+        display: inline-block;
+        margin-left: 4pt;
+        padding: 0 3pt;
+        font-style: normal;
+        font-size: 8pt;
+        font-weight: 700;
+        border: 0.8pt solid #555;
+        border-radius: 2pt;
+        color: #333;
+    }
+
+    .pdf-diff-pos { color: #14532d !important; font-weight: 800; }
+    .pdf-diff-neg { color: #991b1b !important; font-weight: 800; }
+    .pdf-max-gw   { color: #14532d !important; font-weight: 800; text-decoration: underline; }
+    .pdf-max-gl   { color: #991b1b !important; font-weight: 800; text-decoration: underline; }
+
+    /* ── Legenda e piè di pagina ── */
+    .pdf-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6mm;
+        margin-top: 2.5mm;
+        padding-top: 2mm;
+        border-top: 0.8pt solid #666;
+        font-size: 8.5pt;
+        font-weight: 600;
+        color: #222;
+    }
     .pdf-legend {
-        display: flex; gap: 9pt; flex-wrap: wrap;
-        margin-top: 3mm; font-size: 7.5pt; color: #555;
+        display: flex;
+        align-items: center;
+        gap: 11pt;
+        flex-wrap: wrap;
     }
-    .pdf-legend-item { display: flex; align-items: center; gap: 3pt; }
-    .pdf-legend-dot  { width: 9pt; height: 9pt; border-radius: 2pt; flex-shrink: 0; }
+    .pdf-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 3.5pt;
+        white-space: nowrap;
+    }
+    .pdf-legend-swatch {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 13pt;
+        height: 11pt;
+        font-size: 8pt;
+        font-weight: 800;
+        border: 0.7pt solid #444;
+        border-radius: 2pt;
+        line-height: 1;
+    }
+    .pdf-sw-green  { background: #eaf7ee !important; border-left: 3pt solid #15803d !important; color: #15803d; }
+    .pdf-sw-orange { background: #fff3e6 !important; border-left: 3pt dashed #c2410c !important; color: #c2410c; }
+    .pdf-sw-yellow { background: #fefce8 !important; border-left: 3pt dotted #a16207 !important; color: #a16207; }
+    .pdf-sw-red    { background: #fef2f2 !important; border-left: 3pt double #b91c1c !important; color: #b91c1c; }
+    .pdf-sw-dup    { background: #fef3c7 !important; border: 1.2pt solid #92400e !important; color: #92400e; }
+    .pdf-sw-diag   { background: #e2e6ea !important; color: #444; }
+    .pdf-print-stamp { white-space: nowrap; color: #333; font-weight: 500; }
+
+    /* ── Adattamento automatico al numero di giocatori (A1, A2, B1, B2...) ── */
+    /* ≤ 12 giocatori */
+    #print-pdf-panel.pdf-players-sm .pdf-matrix th.pdf-col-h { height: 32mm; }
+    #print-pdf-panel.pdf-players-sm .pdf-matrix th.pdf-col-h .pdf-col-label { font-size: 12pt; max-height: 30mm; }
+    #print-pdf-panel.pdf-players-sm .pdf-matrix th.pdf-corner,
+    #print-pdf-panel.pdf-players-sm .pdf-matrix th.pdf-row-h { width: 38mm; font-size: 12pt; }
+    #print-pdf-panel.pdf-players-sm .pdf-matrix tbody tr { height: 10mm; }
+    #print-pdf-panel.pdf-players-sm .pdf-matrix td.pdf-score { font-size: 13pt; }
+    #print-pdf-panel.pdf-players-sm .pdf-standings tbody tr { height: 10.5mm; }
+    #print-pdf-panel.pdf-players-sm .pdf-standings tbody td { font-size: 12.5pt; }
+    #print-pdf-panel.pdf-players-sm .pdf-standings td.pdf-pname { font-size: 14pt; }
+    #print-pdf-panel.pdf-players-sm .pdf-standings td.pdf-pts { font-size: 16pt; }
+
+    /* 13–16 giocatori */
+    #print-pdf-panel.pdf-players-md .pdf-matrix th.pdf-col-h { height: 30mm; }
+    #print-pdf-panel.pdf-players-md .pdf-matrix th.pdf-col-h .pdf-col-label { font-size: 11.5pt; max-height: 28mm; }
+    #print-pdf-panel.pdf-players-md .pdf-matrix th.pdf-corner,
+    #print-pdf-panel.pdf-players-md .pdf-matrix th.pdf-row-h { width: 36mm; font-size: 11.5pt; }
+    #print-pdf-panel.pdf-players-md .pdf-matrix tbody tr { height: 8.2mm; }
+    #print-pdf-panel.pdf-players-md .pdf-matrix td.pdf-score { font-size: 12pt; }
+    #print-pdf-panel.pdf-players-md .pdf-standings tbody tr { height: 8.8mm; }
+    #print-pdf-panel.pdf-players-md .pdf-standings tbody td { font-size: 12pt; }
+    #print-pdf-panel.pdf-players-md .pdf-standings td.pdf-pname { font-size: 13pt; }
+    #print-pdf-panel.pdf-players-md .pdf-standings td.pdf-pts { font-size: 15pt; }
+
+    /* > 20 giocatori (sicurezza anti-sbordo) */
+    #print-pdf-panel.pdf-players-xl .pdf-matrix th.pdf-col-h { height: 25mm; }
+    #print-pdf-panel.pdf-players-xl .pdf-matrix th.pdf-col-h .pdf-col-label { font-size: 9pt; max-height: 23mm; }
+    #print-pdf-panel.pdf-players-xl .pdf-matrix th.pdf-corner,
+    #print-pdf-panel.pdf-players-xl .pdf-matrix th.pdf-row-h { width: 30mm; font-size: 9pt; }
+    #print-pdf-panel.pdf-players-xl .pdf-matrix tbody tr { height: 5.7mm; }
+    #print-pdf-panel.pdf-players-xl .pdf-matrix td.pdf-score { font-size: 9pt; }
+    #print-pdf-panel.pdf-players-xl .pdf-standings tbody tr { height: 6.2mm; }
+    #print-pdf-panel.pdf-players-xl .pdf-standings tbody td { font-size: 10pt; }
+    #print-pdf-panel.pdf-players-xl .pdf-standings td.pdf-pname { font-size: 10.5pt; }
+    #print-pdf-panel.pdf-players-xl .pdf-standings td.pdf-pts { font-size: 12pt; }
 }
